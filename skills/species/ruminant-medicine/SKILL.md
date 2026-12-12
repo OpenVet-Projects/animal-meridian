@@ -20,6 +20,12 @@ Ruminant-specific medicine addressing cattle, sheep, and goat clinical approache
 - User asks about species-specific physiology or normal parameters
 - Keywords: cattle, cow, bovine, sheep, ovine, goat, caprine, ruminant, rumen, reticulum, omasum, abomasum, ketosis, milk fever, grass tetany, hypomagnesemia, acidosis, bloat, displaced abomasum, Johne's disease, MAP, withdrawal times, FARAD
 
+## Case review workflow
+
+1. Identify the species, production class and whether the question concerns an individual or a herd.
+2. Separate observations by species and record any missing history or test information.
+3. Route withdrawal questions to the veterinarian with the product, route, jurisdiction and commodity details. Keep estimates on hold pending veterinary review.
+
 ## Clinical Reference Values
 
 | Parameter | Cattle | Sheep | Goats |

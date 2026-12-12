@@ -18,6 +18,12 @@ Comparative oncology leverages spontaneously occurring cancers in domestic anima
 - User researches naturally occurring animal cancer as disease model
 - Keywords: comparative oncology, translational medicine, canine cancer, immunotherapy, neoantigen, co-discovery, One Health
 
+## Comparison workflow
+
+1. Define the question and record the species, tumor type and study population for each paper.
+2. Compare how the studies defined their endpoints, selected participants and measured outcomes.
+3. Cite each result with its study species. Distinguish direct observations from cross-species hypotheses and list any gaps that limit the comparison.
+
 ## Why Spontaneous Animal Tumors Are Valuable Models
 
 **Advantages Over Murine Xenografts:**
