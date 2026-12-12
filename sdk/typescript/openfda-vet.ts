@@ -122,11 +122,16 @@ export class OpenFDAVet {
   private buildSearchQuery(params: SearchParams): string | undefined {
     const parts: string[] = [];
 
+    for (const key of ["species", "breed", "drug", "reaction", "rawQuery"] as const) {
+      const value = params[key];
+      if (value !== undefined && (typeof value !== "string" || !value.trim()))
+        throw new OpenFDAVetError(`Provide a nonempty ${key}.`);
+    }
+
     if (params.rawQuery) parts.push(params.rawQuery);
     if (params.species !== undefined) {
       // The FDA keyword field contains both title and sentence case.
       const label = params.species.trim().replace(/\s+/g, " ").toLowerCase();
-      if (!label) throw new OpenFDAVetError("Provide a species label.");
       const title = label.replace(/\b[a-z]/g, letter => letter.toUpperCase());
       const sentence = label[0].toUpperCase() + label.slice(1);
       const clause = `animal.species:"${title}"`;
@@ -188,7 +193,8 @@ export class OpenFDAVet {
       throw new OpenFDAVetError("Invalid openFDA response.");
     });
     if (response.status === 404) {
-      if (data?.error?.code !== "NOT_FOUND" || data.error.message !== "No matches found!")
+      if (data?.error?.code !== "NOT_FOUND" || data.error.message !== "No matches found!" ||
+          "results" in data || "meta" in data)
         throw new OpenFDAVetError("openFDA returned HTTP 404.");
       return {
         meta: {
@@ -303,25 +309,27 @@ export class OpenFDAVet {
     if (!Number.isInteger(skip) || skip < 0 || skip > OpenFDAVet.MAX_SKIP)
       throw new OpenFDAVetError("Invalid starting offset.");
     let fetched = 0;
+    let expectedTotal: number | undefined;
 
     while (skip <= OpenFDAVet.MAX_SKIP && fetched < maxResults) {
       const remaining = maxResults - fetched;
       const currentLimit = Math.min(pageSize, remaining);
 
       const data = await this.search({ ...params, limit: currentLimit, skip });
+      const total = data.meta.results.total;
+      expectedTotal ??= total;
+      if (total !== expectedTotal)
+        throw new OpenFDAVetError("openFDA total changed during pagination. Restart the search.");
+
       const results = data.results;
+      if (!results.length) break;
 
-      if (!results.length) {
-        if (fetched) throw new OpenFDAVetError("openFDA results ended before the reported total.");
-        break;
-      }
-
-      yield results;
+      // Advance before yielding because callers may consume or clear the array.
       fetched += results.length;
       skip += results.length;
+      yield results;
 
-      const total = data.meta.results.total;
-      if (skip >= total) break;
+      if (skip >= total || fetched >= maxResults) break;
 
       // Throttle between pages to respect the API rate limit.
       if (delayMs > 0) {
@@ -357,18 +365,23 @@ export class OpenFDAVet {
     return this.search({ species: "Horse", drug, limit });
   }
 
+  private topCounts(field: string, species: string, drug?: string) {
+    if (species === undefined) throw new OpenFDAVetError("Provide a species label.");
+    return this.count(field, { species, drug });
+  }
+
   /** Top adverse reactions for a species. */
   async topReactions(species: string, drug?: string) {
-    return this.count("reaction.veddra_term_name", { species, drug });
+    return this.topCounts("reaction.veddra_term_name", species, drug);
   }
 
   /** Group reports by active ingredient. Product brands can be masked. */
   async topDrugs(species: string) {
-    return this.count("drug.active_ingredients.name", { species });
+    return this.topCounts("drug.active_ingredients.name", species);
   }
 
   /** Breeds with most adverse event reports. */
   async topBreeds(species: string) {
-    return this.count("animal.breed.breed_component", { species });
+    return this.topCounts("animal.breed.breed_component", species);
   }
 }

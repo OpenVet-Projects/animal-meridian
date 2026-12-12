@@ -126,3 +126,55 @@ test("invalid search windows fail before transport", async (t) => {
     await assert.rejects(api.search(params), OpenFDAVetError);
   assert.equal(request.mock.callCount(), 0);
 });
+
+test("blank filters cannot turn into an unfiltered request", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json({results: []}));
+  for (const name of ["drug", "breed", "reaction", "rawQuery"]) {
+    for (const value of ["", "  "]) {
+      await assert.rejects(api.count("animal.species", {[name]: value}), OpenFDAVetError);
+    }
+  }
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test("required species cannot be omitted by helpers", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json({results: []}));
+  for (const method of ["topDrugs", "topBreeds", "topReactions"]) {
+    await assert.rejects(api[method](), OpenFDAVetError);
+  }
+  assert.equal(request.mock.callCount(), 0);
+});
+
+test("a changed total fails before yielding a mixed page", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(page));
+  for (const total of [2, 4]) {
+    const replies = [
+      {meta: {results: {total: 3}}, results: [{unique_aer_id_number: "first"}]},
+      {meta: {results: {total}}, results: [{unique_aer_id_number: "second"}]},
+    ];
+    request.mock.mockImplementation(async () => Response.json(replies.shift()));
+    const pages = api.paginate({pageSize: 1, delayMs: 0});
+    assert.equal((await pages.next()).value[0].unique_aer_id_number, "first");
+    await assert.rejects(pages.next(), OpenFDAVetError);
+  }
+});
+
+test("contradictory no-match responses fail", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(noMatches, {status:404}));
+  for (const extra of [{results: page.results}, {meta: {results: {total: 1}}}]) {
+    request.mock.mockImplementation(async () => Response.json({...noMatches, ...extra}, {status:404}));
+    await assert.rejects(api.getTotal({}), OpenFDAVetError);
+  }
+});
+
+test("consuming a page cannot rewind the offset", async (t) => {
+  const replies = ["first", "second"].map(key => ({
+    meta: {results: {total: 2}}, results: [{unique_aer_id_number: key}],
+  }));
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(replies.shift()));
+  const pages = api.paginate({pageSize: 1, delayMs: 0});
+  assert.equal((await pages.next()).value.pop().unique_aer_id_number, "first");
+  assert.equal((await pages.next()).value[0].unique_aer_id_number, "second");
+  assert.equal(new URL(request.mock.calls[1].arguments[0]).searchParams.get("skip"), "1");
+  assert.equal((await pages.next()).done, true);
+});

@@ -114,13 +114,16 @@ class OpenFDAVet:
         """Build an openFDA search query string from structured parameters."""
         parts = []
 
+        for field, value in (("species", species), ("breed", breed), ("drug", drug),
+                             ("reaction", reaction), ("raw query", raw_query)):
+            if value is not None and (not isinstance(value, str) or not value.strip()):
+                raise OpenFDAVetError(f"Provide a nonempty {field}.")
+
         if raw_query:
             parts.append(raw_query)
         if species is not None:
             # The FDA keyword field contains both title and sentence case.
             label = " ".join(species.split())
-            if not label:
-                raise OpenFDAVetError("Provide a species label.")
             title, sentence = label.title(), label.capitalize()
             clause = f'animal.species:"{title}"'
             if title != sentence:
@@ -185,7 +188,8 @@ class OpenFDAVet:
         error = data.get("error") if isinstance(data, dict) else None
         if response.status_code == 404:
             if (isinstance(error, dict) and error.get("code") == "NOT_FOUND"
-                    and error.get("message") == "No matches found!"):
+                    and error.get("message") == "No matches found!"
+                    and "results" not in data and "meta" not in data):
                 return {"meta": {"results": {"total": 0}}, "results": []}
             raise OpenFDAVetError("openFDA returned HTTP 404.")
 
@@ -355,6 +359,7 @@ class OpenFDAVet:
         """
         skip = 0
         fetched = 0
+        expected_total = None
         page_size = min(page_size, self.MAX_LIMIT)
 
         while skip <= self.MAX_SKIP and fetched < max_results:
@@ -367,18 +372,22 @@ class OpenFDAVet:
                 raw_query=raw_query, limit=current_limit, skip=skip,
             )
 
+            total = data["meta"]["results"]["total"]
+            if expected_total is None:
+                expected_total = total
+            elif total != expected_total:
+                raise OpenFDAVetError("openFDA total changed during pagination. Restart the search.")
+
             results = data["results"]
             if not results:
-                if fetched:
-                    raise OpenFDAVetError("openFDA results ended before the reported total.")
                 break
 
-            yield results
+            # Advance before yielding because callers may consume or clear the list.
             fetched += len(results)
             skip += len(results)
+            yield results
 
-            total = data.get("meta", {}).get("results", {}).get("total", 0)
-            if fetched >= total:
+            if fetched >= total or fetched >= max_results:
                 break
 
             if delay > 0:
@@ -412,17 +421,22 @@ class OpenFDAVet:
         """Shortcut: search adverse events for horses."""
         return self.search(species="Horse", drug=drug, limit=limit)
 
+    def _top_counts(self, field: str, species: str, drug: Optional[str] = None) -> list[dict[str, Any]]:
+        if species is None:
+            raise OpenFDAVetError("Provide a species label.")
+        return self.count(field, species=species, drug=drug)
+
     def top_reactions(self, species: str, drug: Optional[str] = None) -> list[dict[str, Any]]:
         """Get top adverse reactions for a species (optionally filtered by drug)."""
-        return self.count("reaction.veddra_term_name", species=species, drug=drug)
+        return self._top_counts("reaction.veddra_term_name", species, drug)
 
     def top_drugs(self, species: str) -> list[dict[str, Any]]:
         """Group reports by active ingredient. Product brands can be masked."""
-        return self.count("drug.active_ingredients.name", species=species)
+        return self._top_counts("drug.active_ingredients.name", species)
 
     def top_breeds(self, species: str) -> list[dict[str, Any]]:
         """Get breeds with most adverse event reports for a species."""
-        return self.count("animal.breed.breed_component", species=species)
+        return self._top_counts("animal.breed.breed_component", species)
 
 
 # --- Quick test ---
