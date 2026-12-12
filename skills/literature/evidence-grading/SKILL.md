@@ -64,22 +64,26 @@ This does NOT mean textbooks are infallible. When high-quality RCTs or systemati
 
 ## Workflow
 
-1. Identify the clinical claim or recommendation to be graded.
-2. Determine the highest-quality evidence source supporting it.
-3. Assign a local recommendation evidence level (I–V) and explain which sources support the claim. Attribute any individual source tier explicitly to VetEvidence.
-4. Note the species-specificity of the evidence (same species, related species, or cross-species extrapolation).
-5. Note recency (evidence older than 10 years may not reflect current best practice).
-6. Communicate the evidence grade alongside the recommendation.
+1. State the clinical claim and the target species and population.
+2. Record supporting evidence, opposing results and unresolved evidence gaps. Keep a source with an unverified or excluded status out of the supporting evidence. Explain any exclusion.
+3. Group reports by study population. Compare trial identifiers, recruitment sites, dates and authors. Follow-up papers from the same cohort count as one population when assessing independent replication. Flag uncertain overlap.
+4. Explain how species, design, recency and limitations affect applicability. Include the publication year and account for later corrections or superseding evidence.
+5. Assign a local level only where the evidence and the hierarchy support it. For a series of exactly 20 cases, the size categories above leave the boundary undefined. If the decision depends on that boundary, leave the level unassigned and request methodological review.
+6. Report any unresolved conflict alongside the conclusion. A source tier alone cannot determine the recommendation.
 
 ## Output Format
 
+Repeat the source fields for every relevant publication, including conflicting reports.
+
 ```
-**Recommendation:** [Clinical recommendation]
-**Local recommendation evidence level:** [I-V]
-**Source:** [Citation]
-**Species-specific:** [Yes/No -- if No, note the source species]
-**Recency:** [Publication year]
-**Note:** [Any caveats about evidence quality]
+Claim and target species — [claim, species, population]
+Source — [citation, identifier and year]
+Verification — [status, VECS tier if available, or reason withheld]
+Study population — [species, cohort, related publications and overlap]
+Result — [supports, opposes or inconclusive, with limitations]
+Evidence gaps — [missing data, disagreement and uncertainty]
+Local recommendation evidence level — [I–V or unassigned, with rationale]
+Conclusion — [what the evidence supports and what remains unresolved]
 ```
 
 ## Limitations

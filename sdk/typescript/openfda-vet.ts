@@ -19,6 +19,13 @@
 
 // --- Types ---
 
+interface Measurement {
+  min?: number;
+  max?: number;
+  unit?: string;
+  qualifier?: string;
+}
+
 export interface AdverseEvent {
   unique_aer_id_number: string;
   report_id?: string;
@@ -26,20 +33,20 @@ export interface AdverseEvent {
   animal?: {
     species?: string;
     breed?: { breed_component?: string };
-    weight?: string;
-    age?: string;
-    sex?: string;
+    weight?: Measurement;
+    age?: Measurement;
+    gender?: string;
   };
   drug?: Array<{
-    name?: string;
-    dose?: string;
-    dose_unit?: string;
+    brand_name?: string;
+    dosage_form?: string;
     route?: string;
     active_ingredients?: Array<{ name: string }>;
   }>;
   reaction?: Array<{
     veddra_term_name?: string;
-    veddra_code?: string;
+    veddra_term_code?: string;
+    veddra_version?: number;
   }>;
 }
 
@@ -57,10 +64,10 @@ export interface SearchResponse {
   results: AdverseEvent[];
 }
 
-export interface CountResult {
-  term: string;
-  count: number;
-}
+export type CountResult = { count: number } & (
+  | { term: string; time?: never }
+  | { time: string; term?: never }
+);
 
 export interface SearchParams {
   species?: string;
@@ -116,24 +123,41 @@ export class OpenFDAVet {
     const parts: string[] = [];
 
     if (params.rawQuery) parts.push(params.rawQuery);
-    if (params.species)
-      parts.push(`animal.species:"${params.species.toUpperCase()}"`);
+    if (params.species !== undefined) {
+      // The FDA keyword field contains both title and sentence case.
+      const label = params.species.trim().replace(/\s+/g, " ").toLowerCase();
+      if (!label) throw new OpenFDAVetError("Provide a species label.");
+      const title = label.replace(/\b[a-z]/g, letter => letter.toUpperCase());
+      const sentence = label[0].toUpperCase() + label.slice(1);
+      const clause = `animal.species:"${title}"`;
+      parts.push(title === sentence ? clause : `(${clause} OR animal.species:"${sentence}")`);
+    }
     if (params.breed)
       parts.push(`animal.breed.breed_component:"${params.breed}"`);
-    if (params.drug) parts.push(`drug.name:"${params.drug.toUpperCase()}"`);
+    if (params.drug) {
+      const name = params.drug.toUpperCase();
+      parts.push(`(drug.brand_name:"${name}" OR drug.active_ingredients.name:"${name}")`);
+    }
     if (params.reaction)
       parts.push(`reaction.veddra_term_name:"${params.reaction}"`);
 
-    if (params.dateFrom && params.dateTo) {
-      const from = params.dateFrom.replace(/-/g, "");
-      const to = params.dateTo.replace(/-/g, "");
+    if (params.dateFrom !== undefined || params.dateTo !== undefined) {
+      const boundary = (value?: string) => {
+        if (value === undefined) return "*";
+        if (!/^\d{4}(?:-\d{2}-\d{2}|\d{4})$/.test(value))
+          throw new OpenFDAVetError("Use YYYY-MM-DD or YYYYMMDD dates.");
+        const compact = value.replace(/-/g, "");
+        const iso = compact.replace(/^(\d{4})(\d{2})(\d{2})$/, "$1-$2-$3");
+        const date = new Date(iso);
+        if (iso.startsWith("0000") || !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== iso)
+          throw new OpenFDAVetError("Invalid calendar date.");
+        return compact;
+      };
+      const from = boundary(params.dateFrom);
+      const to = boundary(params.dateTo);
+      if (to !== "*" && from > to)
+        throw new OpenFDAVetError("Start date must not follow end date.");
       parts.push(`original_receive_date:[${from} TO ${to}]`);
-    } else if (params.dateFrom) {
-      const from = params.dateFrom.replace(/-/g, "");
-      parts.push(`original_receive_date:[${from} TO 20991231]`);
-    } else if (params.dateTo) {
-      const to = params.dateTo.replace(/-/g, "");
-      parts.push(`original_receive_date:[20040101 TO ${to}]`);
     }
 
     // Join with a spaced " AND ". URLSearchParams percent-encodes the space to
@@ -149,11 +173,23 @@ export class OpenFDAVet {
     if (this.apiKey) params.set("api_key", this.apiKey);
 
     const url = `${this.baseUrl}?${params.toString()}`;
-    const response = await fetch(url);
+    let response: Response;
+    try {
+      response = await fetch(url);
+    } catch {
+      throw new OpenFDAVetError("Could not reach openFDA.");
+    }
 
     if (response.status === 429) throw new RateLimitError();
 
+    if (response.status !== 200 && response.status !== 404)
+      throw new OpenFDAVetError(`openFDA returned HTTP ${response.status}.`);
+    const data = await response.json().catch(() => {
+      throw new OpenFDAVetError("Invalid openFDA response.");
+    });
     if (response.status === 404) {
+      if (data?.error?.code !== "NOT_FOUND" || data.error.message !== "No matches found!")
+        throw new OpenFDAVetError("openFDA returned HTTP 404.");
       return {
         meta: {
           disclaimer: "",
@@ -165,21 +201,18 @@ export class OpenFDAVet {
       };
     }
 
-    if (!response.ok) {
-      const text = await response.text();
-      throw new OpenFDAVetError(
-        `API returned HTTP ${response.status}: ${text.slice(0, 500)}`
-      );
+    if (!Array.isArray(data?.results) || "error" in data)
+      throw new OpenFDAVetError("Invalid openFDA response.");
+    if (queryParams.count) {
+      if (data.results.some((row: CountResult) =>
+        !row || (row.term === undefined && typeof row.time !== "string") ||
+        !Number.isSafeInteger(row.count) || row.count < 0))
+        throw new OpenFDAVetError("Invalid openFDA count response.");
+    } else {
+      const total = data.meta?.results?.total;
+      if (!Number.isSafeInteger(total) || total < data.results.length)
+        throw new OpenFDAVetError("Invalid openFDA total.");
     }
-
-    const data = await response.json();
-
-    if (data.error) {
-      throw new OpenFDAVetError(
-        `API error: ${data.error.message || JSON.stringify(data.error)}`
-      );
-    }
-
     return data as SearchResponse;
   }
 
@@ -213,7 +246,7 @@ export class OpenFDAVet {
   /**
    * Count adverse events grouped by a field.
    *
-   * @param field - Field to count by (e.g., "animal.species", "drug.name",
+   * @param field - Field to count by (e.g., "animal.species", "drug.brand_name",
    *                "reaction.veddra_term_name", "animal.breed.breed_component")
    * @param params - Optional search filters plus `exact` (default true). openFDA
    *                tokenizes text fields for counting unless the ".exact" variant
@@ -228,11 +261,9 @@ export class OpenFDAVet {
     params: Omit<SearchParams, "limit" | "skip" | "sort"> & { exact?: boolean } = {}
   ): Promise<CountResult[]> {
     const { exact = true, ...searchParams } = params;
-    // NOTE: ".exact" field paths should be validated against the live openFDA
-    // animal/vet schema:
-    // https://open.fda.gov/apis/animalandveterinary/event/searchable-fields/
-    const countField =
-      exact && !field.endsWith(".exact") ? `${field}.exact` : field;
+    // Species and report date aggregate on their native fields.
+    const native = field === "animal.species" || field === "original_receive_date";
+    const countField = exact && !native && !field.endsWith(".exact") ? `${field}.exact` : field;
     const queryParams: Record<string, string> = { count: countField };
 
     const query = this.buildSearchQuery(searchParams);
@@ -264,7 +295,9 @@ export class OpenFDAVet {
     const pageSize = Math.min(params.pageSize ?? 100, OpenFDAVet.MAX_LIMIT);
     const maxResults = params.maxResults ?? OpenFDAVet.MAX_SKIP;
     const delayMs = params.delayMs ?? 300;
-    let skip = 0;
+    let skip = params.skip ?? 0;
+    if (!Number.isInteger(skip) || skip < 0 || skip > OpenFDAVet.MAX_SKIP)
+      throw new OpenFDAVetError("Invalid starting offset.");
     let fetched = 0;
 
     while (skip <= OpenFDAVet.MAX_SKIP && fetched < maxResults) {
@@ -281,7 +314,7 @@ export class OpenFDAVet {
       skip += results.length;
 
       const total = data.meta.results.total;
-      if (fetched >= total) break;
+      if (skip >= total) break;
 
       // Throttle between pages to respect the API rate limit.
       if (delayMs > 0) {
@@ -322,9 +355,9 @@ export class OpenFDAVet {
     return this.count("reaction.veddra_term_name", { species, drug });
   }
 
-  /** Most-reported drugs for a species. */
+  /** Group reports by active ingredient. Product brands can be masked. */
   async topDrugs(species: string) {
-    return this.count("drug.name", { species });
+    return this.count("drug.active_ingredients.name", { species });
   }
 
   /** Breeds with most adverse event reports. */

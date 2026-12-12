@@ -36,6 +36,18 @@
   td { padding: 8px; text-align: center; border-bottom: 1px solid #30363d; }
   td[data-level="Emergency"] { color: #ff928d; font-weight: 700; }
   td[data-level="Caution"] { color: #f2c562; }
+  td .detail { display: block; min-width: 10em; text-align: left; margin-top: 4px; line-height: 1.4; font-weight: 400; }
+  @media print {
+    .container { max-width: none; padding: 0; }
+    .form { display: none; }
+    .matrix { overflow: visible; }
+    table { table-layout: fixed; font-size: 9pt; }
+    th, td { padding: 4px; overflow-wrap: anywhere; border: 1px solid #999; }
+    th[scope="row"] { position: static; }
+    td .detail { min-width: 0; }
+    tr { break-inside: avoid; }
+    body, .container * { background: white !important; color: black !important; }
+  }
 </style>
 </head>
 <body>
@@ -97,132 +109,132 @@
       <!-- Begin generated warnings -->
       <tr><th scope="col">Substance</th><th scope="col">Dog</th><th scope="col">Cat</th><th scope="col">Horse</th><th scope="col">Rabbit</th><th scope="col">Bird</th><th scope="col">Cattle</th></tr>
       <tr><th scope="row">Acetaminophen (Tylenol)</th>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Emergency" data-detail="Can be fatal in cats.">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Emergency">Emergency<span class="detail">Can be fatal in cats.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Ibuprofen (Advil)</th>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Permethrin</th>
-      <td data-level="Pending" data-detail="Check for exposure of cats in the household.">Pending</td>
-      <td data-level="Emergency" data-detail="Exposure to dog flea products can be fatal in cats.">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Pending">Pending<span class="detail">Check for exposure of cats in the household.</span></td>
+      <td data-level="Emergency">Emergency<span class="detail">Exposure to dog flea products can be fatal in cats.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Chocolate</th>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Caution" data-detail="">Caution</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Caution">Caution</td>
       </tr>
       <tr><th scope="row">Xylitol</th>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Grapes / Raisins</th>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Lilies</th>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Emergency" data-detail="Include exposure to pollen or vase water.">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Emergency">Emergency<span class="detail">Include exposure to pollen or vase water.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Ivermectin</th>
-      <td data-level="Caution" data-detail="Flag MDR1 risk for the veterinarian.">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Caution">Caution<span class="detail">Flag MDR1 risk for the veterinarian.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Ethylene Glycol (Antifreeze)</th>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Emergency">Emergency</td>
       </tr>
       <tr><th scope="row">Onions / Garlic</th>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="Toxic to horses. Onion and garlic exposure can cause Heinz body anemia. Contact a veterinarian about suspected exposure.">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Caution" data-detail="">Caution</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution<span class="detail">Toxic to horses. Onion and garlic exposure can cause Heinz body anemia. Contact a veterinarian about suspected exposure.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Caution">Caution</td>
       </tr>
       <tr><th scope="row">Meloxicam</th>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="US FDA boxed warning. Repeated meloxicam use in cats has been associated with acute renal failure and death. Contact the prescribing veterinarian.">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution<span class="detail">US FDA boxed warning. Repeated meloxicam use in cats has been associated with acute renal failure and death. Contact the prescribing veterinarian.</span></td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Carprofen (Rimadyl)</th>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
       </tr>
       <tr><th scope="row">5-Fluorouracil (5-FU / Efudex)</th>
-      <td data-level="Emergency" data-detail="Include exposure from licking treated skin.">Emergency</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Emergency">Emergency<span class="detail">Include exposure from licking treated skin.</span></td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Marijuana / THC</th>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">Macadamia Nuts</th>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <tr><th scope="row">PTFE / Teflon Fumes</th>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Pending" data-detail="">Pending</td>
-      <td data-level="Caution" data-detail="">Caution</td>
-      <td data-level="Emergency" data-detail="">Emergency</td>
-      <td data-level="Pending" data-detail="">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Pending">Pending</td>
+      <td data-level="Caution">Caution</td>
+      <td data-level="Emergency">Emergency</td>
+      <td data-level="Pending">Pending</td>
       </tr>
       <!-- End generated warnings -->
     </table>
@@ -291,7 +303,7 @@ function checkSafety() {
   const column = Array.from(document.querySelector("table").rows[0].cells)
     .findIndex(c => c.textContent === animal);
   const cell = row?.cells[column];
-  const level = cell?.textContent;
+  const level = cell?.dataset.level;
   if (!cell || !Object.hasOwn(styles, level)) {
     display("Substance Not Found", "Use one listed name at a time. Contact a veterinarian or poison control for guidance.");
     return;
@@ -299,7 +311,8 @@ function checkSafety() {
   const action = level === "Emergency"
     ? "Seek emergency veterinary care immediately. Contact a veterinarian or animal poison control."
     : "For suspected exposure, contact a veterinarian or animal poison control immediately.";
-  display(animal + " · " + preset.value + " — " + level, [cell.dataset.detail, action].filter(Boolean).join(" "), styles[level]);
+  const detail = cell.querySelector(".detail")?.textContent;
+  display(animal + " · " + preset.value + " — " + level, [detail, action].filter(Boolean).join(" "), styles[level]);
 }
 
 document.getElementById("check").addEventListener("click", checkSafety);

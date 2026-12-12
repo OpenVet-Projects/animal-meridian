@@ -9,23 +9,42 @@ import sys
 from collections import defaultdict, deque
 from http.client import HTTPException
 from urllib.error import HTTPError
-from urllib.parse import urlencode
+from urllib.parse import unquote, urlencode
 from urllib.request import Request, urlopen
 
 ENDPOINT = "https://vetevidence.com/vecs/batch"
-IDENTIFIER = re.compile(r"(?:[1-9][0-9]*|PMC[1-9][0-9]*|10\.[0-9]{4,9}/\S+)", re.I)
+PMID = re.compile(r"(?:https?://(?:pubmed\.ncbi\.nlm\.nih\.gov|(?:www\.)?ncbi\.nlm\.nih\.gov/pubmed)/)?"
+                  r"([1-9][0-9]{0,7})/?", re.I | re.ASCII)
+PMCID = re.compile(r"(?:https?://(?:pmc\.ncbi\.nlm\.nih\.gov|(?:www\.)?ncbi\.nlm\.nih\.gov/pmc)/articles/)?"
+                   r"(PMC[1-9][0-9]{0,7})/?", re.I | re.ASCII)
+DOI = re.compile(r"10\.[0-9]{4,9}/[A-Za-z0-9._;()/+:-]+")
 TIERS = {"A": "I", "B": "II", "C": "III", "D": "IV", "E": "V"}
+MIXED_INDEX = "Mixed human and animal indexing"
+
+
+def _identifier(value):
+    # Accept only a whole identifier or an exact public resolver link. Never
+    # forward the input URL, query parameters, fragments, or surrounding text.
+    if isinstance(value, str):
+        for pattern in (PMID, PMCID):
+            match = pattern.fullmatch(value)
+            if match:
+                return match[1].upper()
+        doi = unquote(re.sub(r"^https?://(?:dx\.)?doi\.org/", "", value, flags=re.I | re.ASCII))
+        if (DOI.fullmatch(doi) and not doi.endswith("/") and
+                not re.search(r";(?:PMID|PMCID|DOI):", doi, re.I)):
+            return doi
+    raise ValueError("Use one public PMID, PMCID or DOI per entry without query strings or fragments.")
 
 
 def validate(identifiers):
     if not isinstance(identifiers, list) or not 1 <= len(identifiers) <= 15:
         raise ValueError("Supply 1–15 identifiers per request.")
-    if any(not isinstance(i, str) or not IDENTIFIER.fullmatch(i) for i in identifiers):
-        raise ValueError("Use bare PMIDs, PMCIDs or DOIs, one identifier per entry.")
+    return [_identifier(value) for value in identifiers]
 
 
 def assess(identifiers):
-    request = Request(ENDPOINT, data=json.dumps({"ids": identifiers}).encode(),
+    request = Request(ENDPOINT, data=json.dumps({"ids": validate(identifiers)}).encode(),
                       headers={"Content-Type": "application/json", "Accept": "application/json",
                                "User-Agent": "AnimalMeridian-reference-checker/1.0"})
     with urlopen(request, timeout=120) as response:
@@ -91,7 +110,7 @@ def _reconcile(keys, members):
         population = ("mixed" if "mixed" in populations else
                       next(iter(populations)) if len(populations) == 1 else "undetermined")
         matches = [row for row in members if row["population"] == population]
-        species = matches[0]["species_applicability"] if matches else "Species unclear"
+        species = min(matches, key=priority)["species_applicability"] if matches else "Species unclear"
         clinical = None
         if selected["eligible"] and population in ("human", "animal"):
             grades = [row["clinical_use_tier"] for row in matches]
@@ -100,6 +119,12 @@ def _reconcile(keys, members):
                 weakest = max(grades, key=rank)
                 if rank(weakest) >= rank(selected["tier"]):
                     clinical = weakest
+    # A valid study tier says nothing about which indexed species to prefer.
+    # Compare sets so that different orderings of the same list still agree.
+    species_sets = {row["_species_set"] for row in members if row["_species_set"]}
+    unidentified = any(row["population"] == "animal" and not row["_species_set"] for row in members)
+    if population in (None, "animal") and (len(species_sets) > 1 or unidentified):
+        population, species, clinical = "undetermined", "Species unclear", None
     for row in members:
         row["population"] = population
         row["species_applicability"] = species
@@ -109,6 +134,15 @@ def _reconcile(keys, members):
             row[key] = selected[key]
 
 
+def _species_detail(source, signals):
+    """Legacy assessments may have the species only in the dimension signal."""
+    detail = source.get("species") or next((s.get("detail") for s in signals
+                  if isinstance(s, dict) and s.get("name") == "Species applicability"), None)
+    if detail is not None and not isinstance(detail, str):
+        raise ValueError("VetEvidence returned unexpected species metadata.")
+    return detail
+
+
 def _species(source, signals):
     population = source.get("population")
     evidence = source.get("species_evidence") or []
@@ -116,18 +150,17 @@ def _species(source, signals):
         raise ValueError("VetEvidence returned unexpected species metadata.")
     indexed = [e for e in evidence if e.startswith("PubMed indexing:")]
     mixed_index = "PubMed indexing: Humans" in indexed and len(set(indexed)) > 1
-    if mixed_index and len(indexed) == len(evidence) and population in ("mixed", "undetermined"):
-        return "Mixed human and animal indexing"
+    if mixed_index and len(indexed) == len(evidence):
+        return MIXED_INDEX
     if population == "mixed":
         return "Mixed human and animal population"
     if population == "human":
         return "Human study population"
     if population and population != "animal":
         return "Species unclear"
-    detail = source.get("species") or next((s.get("detail") for s in signals
-                  if isinstance(s, dict) and s.get("name") == "Species applicability"), None)
+    detail = _species_detail(source, signals)
     if mixed_index:
-        return "Mixed human and animal indexing"
+        return MIXED_INDEX
     if indexed:
         return f"Indexed species: {detail}" if detail else "Species unclear"
     if any(e.startswith("Title:") for e in evidence):
@@ -167,6 +200,14 @@ def summarize(identifiers, payload):
                 raise ValueError("VetEvidence returned an invalid source identifier.")
             aliases.add(value.lower())
         tier = TIERS.get(str(row.get("effective_tier")))
+        # Keep the service's explanatory suffix in the display, not in the
+        # species comparison against an alias with a structured label.
+        species = re.sub(r"\. No target patient species was supplied\.$", "",
+                         _species_detail(source, signals) or "")
+        population = source.get("population") if isinstance(source.get("population"), str) else None
+        applicability = _species(source, signals)
+        if applicability == MIXED_INDEX:
+            population = "undetermined"
         eligible = bool(not error and row.get("eligible") is True and tier and
                         verification in ("verified", "preprint") and source)
         reason = None
@@ -184,8 +225,9 @@ def summarize(identifiers, payload):
             "eligibility_reason": reason,
             "provisional": bool(row.get("provisional")),
             "assessment_basis": row.get("assessment_basis"),
-            "population": source.get("population") if isinstance(source.get("population"), str) else None,
-            "species_applicability": _species(source, signals),
+            "population": population,
+            "species_applicability": applicability,
+            "_species_set": frozenset(s.strip().casefold() for s in species.split("+") if s.strip()),
             "title": source.get("title"),
             "error": error,
             "url": assessment_link(identifier),
@@ -197,12 +239,13 @@ def summarize(identifiers, payload):
         _reconcile(keys, members)
     for row in results:
         row.pop("_aliases", None)
+        row.pop("_species_set")
     return {"results": results, "notes": payload.get("notes", [])}
 
 
 def check_references(identifiers):
-    validate(identifiers)
-    return summarize(identifiers, assess(identifiers))
+    ids = validate(identifiers)
+    return summarize(ids, assess(ids))
 
 
 def report(assessment, output, errors):
@@ -238,7 +281,7 @@ def main(argv=None):
             parser.error("supply identifiers as arguments or pipe a list on standard input")
         ids = [line.strip() for line in sys.stdin if line.strip()]
     try:
-        validate(ids)
+        ids = validate(ids)
     except ValueError as exc:
         parser.error(str(exc))
     try:
@@ -247,8 +290,8 @@ def main(argv=None):
         retry = exc.headers.get("Retry-After")
         hint = f" Retry after {retry} seconds." if retry and retry.isdecimal() else ""
         print(f"VetEvidence returned HTTP {exc.code}.{hint}", file=sys.stderr)
-    except (OSError, ValueError, HTTPException) as exc:
-        print(f"Could not check this list with VetEvidence: {exc}", file=sys.stderr)
+    except (OSError, ValueError, HTTPException):
+        print("Could not check this list with VetEvidence. Please retry later.", file=sys.stderr)
     return 1
 
 

@@ -31,7 +31,8 @@ def render(matrix, demo):
             level, _, detail = cell.partition(". ")
             if level not in {"Pending", "Caution", "Emergency"}:
                 raise ValueError(f"Invalid warning status for {name}")
-            lines.append(f'<td data-level="{level}" data-detail="{html.escape(detail)}">{level}</td>')
+            warning = f'<span class="detail">{html.escape(detail)}</span>' if detail else ""
+            lines.append(f'<td data-level="{level}">{level}{warning}</td>')
         lines.append("</tr>")
     table = "\n      ".join(lines)
     return demo.split(START)[0] + START + "\n      " + table + "\n      " + END + demo.split(END)[1]

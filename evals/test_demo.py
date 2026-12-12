@@ -87,6 +87,32 @@ class SafetyDemo(unittest.TestCase):
                     self.lookup(animal, substance)
                     self.assertIn("Seek emergency veterinary care immediately", self.result.inner_text())
 
+    def test_warnings_are_visible_before_lookup_and_on_print(self):
+        table = self.page.locator("table")
+        for width in (390, 1280):
+            self.page.set_viewport_size({"width": width, "height": 860})
+            for media in ("screen", "print"):
+                with self.subTest(width=width, media=media):
+                    self.page.emulate_media(media=media)
+                    self.assertFalse(self.result.is_visible())
+                    self.assertIn("US FDA boxed warning", table.inner_text())
+                    self.assertIn("Toxic to horses", table.inner_text())
+                    self.assertLessEqual(self.page.evaluate("document.documentElement.scrollWidth"), width)
+                    if media == "print":
+                        self.assertTrue(self.page.locator(".matrix").evaluate(
+                            "el => el.scrollWidth <= el.clientWidth + 1"))
+
+    def test_keyboard_lookups_include_warning_text_and_clear_on_edit(self):
+        for animal, substance, warning in (("cat", "Meloxicam", "US FDA boxed warning"),
+                                           ("horse", "Onions / Garlic", "Toxic to horses")):
+            with self.subTest(animal=animal):
+                self.page.select_option("#species", animal)
+                self.page.fill("#substance", substance)
+                self.page.press("#check", "Enter")
+                self.assertIn(warning, self.result.inner_text())
+                self.page.fill("#substance", substance + " edited")
+                self.assert_cleared()
+
     def test_all_presets_agree_with_the_visible_matrix(self):
         combinations = self.page.evaluate("""() => {
           const species = document.querySelector('#species');
@@ -102,14 +128,17 @@ class SafetyDemo(unittest.TestCase):
               substance.value = option.value;
               document.querySelector('button').click();
               const column = Array.from(table.rows[0].cells).findIndex(c => c.textContent === animal.text);
-              records.push([animal.text, option.value, row?.cells[column]?.textContent,
+              records.push([animal.text, option.value, row?.cells[column]?.innerText,
                             result.className, result.innerText]);
             }
           }
           return records;
         }""")
         self.assertEqual(len(combinations), 96)
-        for animal, substance, label, style, result in combinations:
+        for animal, substance, cell, style, result in combinations:
+            label, _, detail = cell.partition("\n")
+            if detail:
+                self.assertIn(detail, result, (animal, substance))
             self.assertIn(label, ("Pending", "Caution", "Emergency"), (animal, substance))
             expected = {"Pending": "unknown", "Caution": "caution", "Emergency": "lethal"}[label]
             self.assertEqual(style, "result " + expected, (animal, substance))

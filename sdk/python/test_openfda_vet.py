@@ -48,7 +48,7 @@ class SearchQueryTests(unittest.TestCase):
         client.search(species="Dog", limit=5)
 
         params = _captured_params(session)
-        self.assertEqual(params["search"], 'animal.species:"DOG"')
+        self.assertEqual(params["search"], 'animal.species:"Dog"')
         self.assertNotIn("AND", params["search"])
         self.assertEqual(params["limit"], 5)
 
@@ -62,7 +62,7 @@ class SearchQueryTests(unittest.TestCase):
         params = _captured_params(session)
         search = params["search"]
 
-        self.assertEqual(search, 'animal.species:"DOG" AND drug.name:"AMOXICILLIN"')
+        self.assertEqual(search, 'animal.species:"Dog" AND (drug.brand_name:"AMOXICILLIN" OR drug.active_ingredients.name:"AMOXICILLIN")')
         self.assertIn(" AND ", search)
         self.assertNotIn("+AND+", search)
         self.assertNotIn("%2BAND%2B", search)
@@ -81,7 +81,7 @@ class SearchQueryTests(unittest.TestCase):
         search = _captured_params(session)["search"]
         self.assertEqual(
             search,
-            'animal.species:"DOG" AND drug.name:"IVERMECTIN" '
+            'animal.species:"Dog" AND (drug.brand_name:"IVERMECTIN" OR drug.active_ingredients.name:"IVERMECTIN") '
             'AND reaction.veddra_term_name:"Seizure"',
         )
         self.assertNotIn("+AND+", search)
@@ -90,25 +90,25 @@ class SearchQueryTests(unittest.TestCase):
     def test_count_appends_exact(self):
         session = _fake_session()
         client = OpenFDAVet(session=session)
-        client.count("drug.name", species="Dog")
+        client.count("drug.brand_name", species="Dog")
 
         params = _captured_params(session)
-        self.assertEqual(params["count"], "drug.name.exact")
-        self.assertEqual(params["search"], 'animal.species:"DOG"')
+        self.assertEqual(params["count"], "drug.brand_name.exact")
+        self.assertEqual(params["search"], 'animal.species:"Dog"')
 
     def test_count_exact_can_be_disabled(self):
         session = _fake_session()
         client = OpenFDAVet(session=session)
-        client.count("drug.name", exact=False)
+        client.count("drug.brand_name", exact=False)
 
-        self.assertEqual(_captured_params(session)["count"], "drug.name")
+        self.assertEqual(_captured_params(session)["count"], "drug.brand_name")
 
     def test_count_does_not_double_append_exact(self):
         session = _fake_session()
         client = OpenFDAVet(session=session)
-        client.count("drug.name.exact")
+        client.count("drug.brand_name.exact")
 
-        self.assertEqual(_captured_params(session)["count"], "drug.name.exact")
+        self.assertEqual(_captured_params(session)["count"], "drug.brand_name.exact")
 
     def test_top_reactions_uses_exact_and_spaced_and(self):
         session = _fake_session()
@@ -133,7 +133,7 @@ class SearchQueryTests(unittest.TestCase):
         # _request must copy before injecting api_key, leaving the caller's dict intact.
         session = _fake_session()
         client = OpenFDAVet(api_key="SECRET", session=session)
-        original = {"search": 'animal.species:"DOG"', "limit": 5}
+        original = {"search": 'animal.species:"Dog"', "limit": 5}
         snapshot = dict(original)
 
         client._request(original)
