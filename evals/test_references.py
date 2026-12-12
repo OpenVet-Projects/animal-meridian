@@ -190,3 +190,14 @@ class ReferenceChecker(unittest.TestCase):
                 out = io.StringIO()
                 self.assertEqual(client.report(assessment, out, io.StringIO()), 1)
                 self.assertNotIn("Assessed", out.getvalue())
+
+    def test_indexing_alone_does_not_establish_a_mixed_population(self):
+        evidence = ["PubMed indexing: Cats", "PubMed indexing: Dogs", "PubMed indexing: Humans"]
+        for population in ("mixed", "undetermined"):
+            source = {"pmid": "123", "population": population, "species_evidence": evidence}
+            row = {"id": "123", "source": source, "eligible": True, "verifiability": "verified",
+                   "effective_tier": "C", "clinical_use_tier": "C"}
+            result = client.summarize(["123"], {"results": [row]})["results"][0]
+            self.assertEqual(result["species_applicability"], "Mixed human and animal indexing")
+            self.assertIsNone(result["clinical_use_tier"])
+            self.assertEqual(result["tier"], "III")

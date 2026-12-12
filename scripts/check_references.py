@@ -111,6 +111,13 @@ def _reconcile(keys, members):
 
 def _species(source, signals):
     population = source.get("population")
+    evidence = source.get("species_evidence") or []
+    if not isinstance(evidence, list) or not all(isinstance(e, str) for e in evidence):
+        raise ValueError("VetEvidence returned unexpected species metadata.")
+    indexed = [e for e in evidence if e.startswith("PubMed indexing:")]
+    mixed_index = "PubMed indexing: Humans" in indexed and len(set(indexed)) > 1
+    if mixed_index and len(indexed) == len(evidence) and population in ("mixed", "undetermined"):
+        return "Mixed human and animal indexing"
     if population == "mixed":
         return "Mixed human and animal population"
     if population == "human":
@@ -119,11 +126,7 @@ def _species(source, signals):
         return "Species unclear"
     detail = source.get("species") or next((s.get("detail") for s in signals
                   if isinstance(s, dict) and s.get("name") == "Species applicability"), None)
-    evidence = source.get("species_evidence") or []
-    if not isinstance(evidence, list) or not all(isinstance(e, str) for e in evidence):
-        raise ValueError("VetEvidence returned unexpected species metadata.")
-    indexed = [e for e in evidence if e.startswith("PubMed indexing:")]
-    if "PubMed indexing: Humans" in indexed and len(set(indexed)) > 1:
+    if mixed_index:
         return "Mixed human and animal indexing"
     if indexed:
         return f"Indexed species: {detail}" if detail else "Species unclear"
