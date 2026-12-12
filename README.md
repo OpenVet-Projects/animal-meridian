@@ -29,6 +29,8 @@ python3 scripts/check_references.py < references.txt > assessments.tsv
 
 Use one public identifier per line. The checker also accepts direct PubMed, PMC and doi.org links. Remove tracking parameters, fragments and surrounding text. The checker validates the entire list locally before sending bare identifiers to VetEvidence.
 
+The checker sends the list in one request so it can detect conflicts between linked citations. It allows up to six minutes of network inactivity for a list and two minutes for a single identifier.
+
 The table includes each source’s VECS tier, verification status, species note and assessment link. A failed lookup stays in its original row. If any citation fails or receives no result, the command exits with status 1. A dash marks a missing value. The reference checker and Hermes require explicit eligibility before showing a tier. A failed lookup or conflicting identifier also withholds the grade for matching identifiers. When linked assessments disagree about the animal species, they keep the eligible study tier and withhold clinical applicability.
 
 ## Explore a workflow

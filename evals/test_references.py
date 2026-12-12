@@ -12,6 +12,21 @@ import check_references as client
 
 
 class ReferenceChecker(unittest.TestCase):
+    def test_slow_reference_lists_keep_one_request_for_alias_review(self):
+        ids = ["27678080", "10.1111/jvim.14586", "PMC5787203", "29214723",
+               "32200574", "18638016", "24010489", "23404346", "25639484",
+               "26551272", "29021322"]
+        with patch.object(client, "urlopen", return_value=io.BytesIO(b'{"results":[]}')) as post:
+            client.assess(ids)
+        post.assert_called_once()
+        self.assertEqual(json.loads(post.call_args.args[0].data), {"ids": ids})
+        self.assertEqual(post.call_args.kwargs["timeout"], 360)
+
+    def test_single_reference_preserves_short_timeout(self):
+        with patch.object(client, "urlopen", return_value=io.BytesIO(b'{"results":[]}')) as post:
+            client.assess(["123"])
+        self.assertEqual(post.call_args.kwargs["timeout"], 120)
+
     def test_batch_with_failure_and_rate_limit(self):
         payload = {"results": [
             {"id": "123", "eligible": True, "effective_tier": "C", "source": {"title": "=Test title"},
