@@ -51,7 +51,7 @@ See `lethal-variance-detection` skill. Some drugs are absolutely contraindicated
    - **Absolute:** Do not use under any circumstances
    - **Relative:** Use only if benefit clearly outweighs risk, with monitoring
    - **Dose adjustment:** Drug may be used at modified dose or frequency
-4. Suggest alternatives when a drug is contraindicated.
+4. Refer contraindications and alternative selection to the prescriber. **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 
 ## Limitations
 

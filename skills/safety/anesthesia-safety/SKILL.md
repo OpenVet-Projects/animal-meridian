@@ -143,7 +143,7 @@ Anesthetic safety depends on species physiology, breed-specific sensitivities, p
 - **Risk:** Immature hepatic/renal metabolism, hypoglycemia, dehydration sensitivity
 - **Protocol Modifications:**
   - Reduce drug doses (mg/kg often lower than adult)
-  - Pre-operative IV fluids (0.9% NaCl at 5-10 mL/kg/hr)
+  - Confirm the fluid plan with the anesthetist. Fluid calculations are withheld pending veterinary review.
   - Frequent blood glucose monitoring
   - Shorter recovery period expected (metabolically active)
 
@@ -163,7 +163,7 @@ Anesthetic safety depends on species physiology, breed-specific sensitivities, p
 - **Causes:** Excessive anesthetic depth, vasodilation, pain, blood loss, dehydration
 - **Immediate Actions:**
   1. Reduce/stop anesthetic agent immediately
-  2. Increase IV fluid rate (bolus 10-20 mL/kg over 5-10 min if not contraindicated)
+  2. Ask the attending veterinarian to assess fluid needs immediately. Do not estimate a rate from this guide.
   3. Assess oxygenation (SpO2, ETCO2); increase FiO2 to 100%
   4. Check for bleeding; occlude surgical site if actively bleeding
   5. Elevate hindquarters (reverse Trendelenburg) if not contraindicated by surgery

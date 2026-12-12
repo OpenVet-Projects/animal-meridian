@@ -54,6 +54,6 @@ Production swine vs. companion/pet pigs differ substantially in body condition e
 ## Limitations
 
 - Focuses primarily on herd-level outcomes for production settings; individual pet pig medicine requires clinical judgment beyond production templates.
-- Drug withdrawal times are critical for food-producing animals; always verify with FARAD before prescribing.
+- **Withdrawal estimates are withheld pending veterinary review.** Do not give a release date or interval. Ask the veterinarian to verify the exact product, route, jurisdiction, production class and commodity against a matching label or documented case-specific determination.
 - ASF status and regulatory requirements vary by country; always check current OIE/WOAH status for the relevant region.
-- Swine-specific pharmacokinetic data is limited for many drugs; consult Plumb's or FARAD for current withdrawal information.
+- Refer questions about extra-label use to the veterinarian and [FARAD](https://www.farad.org/eldu-and-withdrawal-time).

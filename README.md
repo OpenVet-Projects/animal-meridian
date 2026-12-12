@@ -8,6 +8,8 @@ by [OpenVet](https://openvet.ai)
 
 Animal Meridian is a field guide for reading veterinary research across species. Start with a paper, examine which animals were studied, and follow the evidence back to its source.
 
+**Pending veterinary review.** Fluid calculations, NSAID regimens, food-animal withdrawal estimates and safety clearance are withheld. The [checker](demo/safety-checker.html) retains exposure warnings. For suspected poisoning or another emergency, contact a veterinarian immediately. Replace older local copies of affected skills and the checker. See the [review status](docs/clinical-review-2026.md).
+
 ## Two papers, one population of dogs
 
 A search about canine heart disease turns up two papers from the EPIC study. One reports time to heart failure or cardiac-related death. The other follows changes in heart size and clinical measurements in the same trial. Counting the papers is easy. Recognizing the shared population changes what you can conclude.
@@ -54,7 +56,7 @@ Start a new session to load the skill.
 
 ## Clinical review and contributions
 
-Use the [cited clinical review](docs/clinical-review-2026.md) to see which values have been checked and which labels or papers support them. The catalog’s optional `review_record` field links individual skills to that documentation. Clinical decisions require a licensed veterinarian’s assessment of the individual animal. Seek veterinary care directly for a suspected poisoning or other emergency.
+The [clinical review record](docs/clinical-review-2026.md) distinguishes withdrawn guidance from historical notes and links sources for veterinary review. Clinical decisions require a licensed veterinarian’s assessment of the individual animal. Seek veterinary care directly for a suspected poisoning or other emergency.
 
 Clinicians can [submit a correction or review case](CONTRIBUTING.md). Developers can use the [skill template](SKILL-TEMPLATE.md), validate the catalog with `python3 scripts/validate_skills.py`, and check generated files with `python3 scripts/generate_index.py --check`.
 

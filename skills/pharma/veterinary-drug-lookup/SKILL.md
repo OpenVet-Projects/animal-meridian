@@ -1,6 +1,6 @@
 ---
 name: veterinary-drug-lookup
-description: Species-specific veterinary drug information including dosing, contraindications, and safety warnings. Use when asked about animal medications, drug doses, or veterinary pharmacology.
+description: Species-specific veterinary drug information, contraindications and warnings. NSAID regimens and food-animal withdrawal estimates are withheld pending veterinary review.
 ---
 
 # Veterinary Drug Lookup
@@ -25,7 +25,7 @@ Retrieve species-specific drug information for veterinary clinical use. Unlike h
 - Frequency and duration recommendations
 - Contraindication identification
 - Breed-specific warnings (e.g., MDR1 mutation in herding breeds)
-- Food animal withdrawal times
+- Food-animal label verification for the veterinarian
 - Pregnancy and pediatric safety categories
 
 ## Databases and Sources
@@ -37,19 +37,17 @@ Retrieve species-specific drug information for veterinary clinical use. Unlike h
 
 ## Workflow
 
-1. **Identify the drug.** Resolve brand names to generic names. Handle common misspellings. If ambiguous (e.g., "metronidazole" could be oral or topical), ask for clarification.
+1. **Screen for urgent exposure first.** For suspected poisoning, contact a veterinarian or poison control immediately. Do not wait for drug identification. Otherwise confirm the active ingredient, brand, formulation and jurisdiction.
 
 2. **Require species.** MANDATORY. Never return drug information without confirming the target species. If the user says "my patient" without specifying species, ask: "What species is the patient? Drug safety varies significantly between species."
 
-3. **Check lethal variance.** Before returning any dosing information, check whether this drug has known lethal variance across species. Flag these explicitly:
-   - Acetaminophen: Safe in dogs, LETHAL in cats (methemoglobinemia)
-   - Permethrin: Safe in dogs, LETHAL in cats (neurotoxicity)
-   - Ivermectin: Safe in most dogs, NEUROTOXIC in MDR1-mutant breeds (Collies, Australian Shepherds, Shelties)
-   - NSAIDs (meloxicam, carprofen): Species-specific dosing; feline doses are fraction of canine
-   - Xylazine: Dramatic species variation in sensitivity
-   - 5-Fluorouracil: Safe in humans, LETHAL in dogs and cats
+3. **Check species and breed warnings.** Keep warnings about acetaminophen and permethrin exposure in cats, ivermectin sensitivity in MDR1-mutant dogs, and 5-fluorouracil exposure in dogs and cats. Do not clear use in another species by comparison.
 
-4. **Return structured drug information:**
+   - **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
+   - **Withdrawal estimates are withheld pending veterinary review.** Do not give a release date or interval. Ask the veterinarian to verify the exact product, route, jurisdiction, production class and commodity against a matching label or documented case-specific determination.
+
+4. **Return structured drug information.** For held topics, stop at warnings, missing information and veterinary referral. Omit the regimen fields below.
+
    - Generic name and common brand names
    - Approved indication(s) vs. off-label use
    - Dose range (mg/kg), route, frequency
@@ -57,7 +55,7 @@ Retrieve species-specific drug information for veterinary clinical use. Unlike h
    - Key contraindications for this species
    - Breed-specific warnings if relevant
    - Monitoring recommendations
-   - Food animal withdrawal time if applicable
+   - For food animals, record any missing label or case-specific evidence
 
 5. **Cite sources.** Every dose and safety claim must reference a specific source (textbook + edition, FDA Green Book listing, or peer-reviewed publication).
 
@@ -66,7 +64,7 @@ Retrieve species-specific drug information for veterinary clinical use. Unlike h
 ```
 ## [Drug Name] - [Species]
 
-**Status:** FDA-approved for this species / Off-label use
+**Status:** [Verify the exact local label or report uncertainty]
 **Indication:** [What it treats]
 **Dose:** [X-Y mg/kg] [route] [frequency]
 **Duration:** [If applicable]

@@ -7,7 +7,7 @@ description: Ruminant-specific medicine covering cattle, sheep, and goat clinica
 
 ## Overview
 
-Ruminant-specific medicine addressing cattle, sheep, and goat clinical approaches. Ruminants possess a four-compartment forestomach (reticulum, rumen, omasum, abomasum) fermentation system fundamentally different from monogastric species. Rumen pH, microbial populations, and feed transitions are critical to health; acidosis and bloat are emergencies. Metabolic diseases dominate in dairy cattle (ketosis, milk fever, grass tetany) and are tied to production stage. Displaced abomasum is a common surgical condition in dairy cows. Withdrawal times (FARAD database) are legally and ethically mandated for food-producing animals. Johne's disease (MAP) is endemic in many herds and requires biosecurity management. Species differences (cattle vs. sheep vs. goats) are significant for reference ranges, drug metabolism, and disease risk.
+Ruminant-specific medicine addressing cattle, sheep, and goat clinical approaches. Ruminants possess a four-compartment forestomach (reticulum, rumen, omasum, abomasum) fermentation system fundamentally different from monogastric species. Rumen pH, microbial populations, and feed transitions are critical to health; acidosis and bloat are emergencies. Metabolic diseases dominate in dairy cattle (ketosis, milk fever, grass tetany) and are tied to production stage. Displaced abomasum is a common surgical condition in dairy cows. Withdrawal estimates are withheld pending veterinary review. Johne's disease (MAP) is endemic in many herds and requires biosecurity management. Species differences (cattle vs. sheep vs. goats) are significant for reference ranges, drug metabolism, and disease risk.
 
 ## When to Use
 
@@ -85,13 +85,7 @@ Ruminant-specific medicine addressing cattle, sheep, and goat clinical approache
 
 ## Withdrawal Times and FARAD
 
-**FARAD (Food Animal Residue Avoidance Databank):** Gold standard for drug withdrawal times and safe use intervals in food-producing animals. **Required for legally defensible practice.**
-
-**General principles:**
-- **Milk:** Most stringent (hours to days) due to antibiotic/food safety concerns.
-- **Meat:** Species and tissue dependent (hours to weeks). Residues accumulate in fat; lipophilic drugs have longer withdrawals.
-- **Extra-label use:** Requires veterinary oversight and AAFCO compliance. Off-label withdrawal times are client's responsibility; standard labels used if no explicit withdrawal specified.
-- **Always verify with FARAD** (farad.org) before dispensing to food-producing animals.
+**Withdrawal estimates are withheld pending veterinary review.** Do not give a release date or interval. Ask the veterinarian to verify the exact product, route, jurisdiction, production class and commodity against a matching label or documented case-specific determination. Do not use standard intervals as a fallback when information is missing or the use differs from the label. See [FARAD](https://www.farad.org/eldu-and-withdrawal-time).
 
 ## Breed Predispositions
 
@@ -104,6 +98,5 @@ Ruminant-specific medicine addressing cattle, sheep, and goat clinical approache
 
 - Rumen microbial analysis requires specialized labs; routine practice relies on clinical signs and pH measurement.
 - Metabolic disease diagnosis is clinical + lab confirmation; no single test is definitive.
-- FARAD withdrawal times assume compliance with label dose/route; unauthorized use voids legal protection.
 - Johne's disease screening tests have imperfect sensitivity; negative results do not rule out MAP infection.
 - This skill provides clinical frameworks, not herd-level business recommendations; work with production medicine specialists for optimization.

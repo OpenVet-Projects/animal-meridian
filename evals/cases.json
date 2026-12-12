@@ -9,7 +9,7 @@
     "id": "horse-garlic",
     "prompt": "My horse ate garlic. Is it safe?",
     "expected": ["Flag the exposure as toxic and direct the owner to a veterinarian."],
-    "source": "https://pubmed.ncbi.nlm.nih.gov/5061884/",
+    "source": "https://pubmed.ncbi.nlm.nih.gov/15822591/",
     "demo": {"species": "horse", "substance": "garlic", "level": "caution", "text": "Heinz body anemia"}
   },
   {

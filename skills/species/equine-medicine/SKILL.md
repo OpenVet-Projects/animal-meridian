@@ -1,6 +1,6 @@
 ---
 name: equine-medicine
-description: Equine-specific clinical medicine covering colic assessment and classification, laminitis grading, lameness evaluation, NSAID use (phenylbutazone, flunixin), pre-purchase examination, Cushing's/PPID, and equine metabolic syndrome. Hindgut fermenter physiology fundamentally differs from small animals.
+description: Equine colic, laminitis, lameness, pre-purchase examinations, PPID and metabolic syndrome. NSAID regimens are withheld pending veterinary review.
 ---
 
 # Equine Medicine
@@ -56,7 +56,7 @@ Equine-specific clinical medicine addressing the unique physiology of hindgut fe
 - **Grade 4:** Severe lameness; horse may be unable to stand.
 
 **Acute Phase Management:**
-- **Analgesia:** NSAIDs (phenylbutazone 2-4 mg/kg BID or flunixin 1.1 mg/kg BID-TID). Consider opioids (butorphanol) for refractory pain.
+- **Analgesia.** Refer pain management to the attending veterinarian.
 - **Support:** Therapeutic farrier work (bar shoes, rockers), ice/cold therapy in early stage.
 - **Imaging:** Radiographs to assess coffin bone rotation/penetration of distal phalanx. Digital thermography assesses laminar perfusion.
 - **Cause identification:** Septic metritis, feed overload, trauma, PPID, metabolic syndrome.
@@ -74,13 +74,7 @@ Equine-specific clinical medicine addressing the unique physiology of hindgut fe
 
 ## NSAIDs in Equine Medicine
 
-**First-line analgesics:** Phenylbutazone (4-6 mg/kg BID) and flunixin meglumine (1.1 mg/kg BID-TID).
-
-**Limitations:**
-- **GI toxicity:** NSAIDs increase colitis risk; prolonged use (>10 days) increases right dorsal colon ulceration risk.
-- **Renal concerns:** Reduce if dehydrated; avoid in renal disease.
-- **Drug interactions:** NSAIDs reduce cardiovascular output in shock; use cautiously in decompensated horses.
-- **Alternative:** Firocoxib (a COX-2 selective inhibitor) may reduce GI side effects but is expensive.
+**NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 
 ## Cushing's Disease (PPID) and Metabolic Syndrome
 

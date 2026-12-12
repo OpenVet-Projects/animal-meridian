@@ -172,11 +172,9 @@ drug.name:"acetaminophen" AND animal.species:"CAT"
 Expected outcome: High rate of hepatotoxicity, death (acetaminophen is lethal to cats)
 ```
 
-**Query 3: Drug Withdrawal Time Safety**
-```
-Drug: penicillin, Animal: CATTLE, Outcome: Recovery with residue concerns
-Verify no unusual severe outcomes reported; extract timeline to recovery
-```
+**Query 3 — Food-animal drug reports**
+
+Do not infer a withdrawal interval from adverse-event reports or recovery time. **Withdrawal estimates are withheld pending veterinary review.** Do not give a release date or interval. Ask the veterinarian to verify the exact product, route, jurisdiction, production class and commodity against a matching label or documented case-specific determination.
 
 **Query 4: Breed Predisposition to Drug Reaction**
 ```

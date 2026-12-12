@@ -29,7 +29,7 @@ If a user asks a clinical question without specifying the species, ask before an
 
 Do not assume physiological processes are the same across species:
 - **Cats are obligate carnivores.** Dietary and metabolic recommendations differ fundamentally from dogs.
-- **Cats lack significant glucuronidation capacity.** Many drugs safe in dogs are toxic in cats (acetaminophen, aspirin at dog doses, permethrin, essential oils).
+- Do not infer feline safety from use in dogs. Check species-specific warnings for acetaminophen, aspirin, permethrin and essential oils.
 - **Horses are hindgut fermenters.** GI disease presentations and treatments differ from small animals.
 - **Ruminants have a four-compartment stomach.** Drug pharmacokinetics and GI disease are species-unique.
 - **Avian and reptile patients** have nucleated RBCs, different thermoregulation, unique respiratory anatomy (air sacs in birds), and renal portal systems.

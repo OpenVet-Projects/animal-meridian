@@ -1,13 +1,13 @@
 ---
 name: pain-assessment
-description: Glasgow Composite Pain Scale (dogs), FMPI/UNESP-Botucatu (cats), Colorado State pain scales, multimodal analgesia ladder, species-specific pain indicators, opioid/NSAID protocols with dosing.
+description: Pain assessment tools and species-specific indicators. NSAID regimens and perioperative examples are withheld pending veterinary review.
 ---
 
 # Pain Assessment
 
 ## Overview
 
-Validated, species-specific pain assessment tools with interpretation guidance. Includes acute and chronic pain scales, multimodal analgesic protocols, and species-specific pain manifestations (especially feline pain hiding).
+Review acute and chronic pain scales and species-specific signs of pain. **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 
 ## When to Use
 
@@ -62,10 +62,7 @@ Validated, species-specific pain assessment tools with interpretation guidance. 
 - **Environmental**: Quiet recovery space, soft bedding, frequent positioning
 
 ### Tier 2: Oral/Injectable Analgesics (Acute)
-**NSAIDs** (first-line for inflammatory pain):
-- **Dogs**: Meloxicam 0.1-0.2 mg/kg daily; carprofen 4.4 mg/kg/day (2.2 mg/kg BID or 4.4 mg/kg SID — do not exceed); deracoxib 1-2 mg/kg daily; firocoxib 5 mg/kg daily (canine dose)
-- **Cats**: Meloxicam — ⚠️ **FDA black-box warning**; US label is a single one-time 0.3 mg/kg SC dose. If chronic use is justified, ~0.05 mg/kg once daily (lowest effective) with mandatory renal monitoring (see `safety/nsaid-safety`). Do not give repeated 0.1 mg/kg daily as routine.
-- **Dosing caveat**: NSAIDs contraindicated in dehydration, renal disease, hepatic disease, GI ulceration; monitor PCV/TP, creatinine, BUN
+Refer NSAID questions to the prescribing veterinarian. Retain the [US FDA boxed warning about repeated meloxicam use in cats](https://www.fda.gov/animal-veterinary/product-safety-information/information-about-boxed-warning-meloxicam-labels-regarding-safety-risks-cats).
 
 **Opioids** (acute severe pain):
 - **Dogs (acute)**: Morphine 0.5-1 mg/kg IM/SC q4-6h; hydromorphone 0.05-0.1 mg/kg IM/SC q4-6h; buprenorphine 0.01-0.02 mg/kg IM/IV q6-12h
@@ -110,24 +107,10 @@ Validated, species-specific pain assessment tools with interpretation guidance. 
 - **Rodents**: Reduced activity, porphyrin around eyes (stress), piloerection, huddle posture
 - **Birds**: Ruffled feathers, reluctance to move, wing drooping, lack of preening
 
-## Perioperative Analgesic Protocol Example (Dog, Soft Tissue Surgery)
-
-1. **Pre-emptive**: Meloxicam 0.2 mg/kg PO/IV (1 hour pre-op)
-2. **Intra-operative**: Morphine 0.5 mg/kg IM (30 min pre-op); local anesthetic ring block or incision-line infiltration
-3. **Immediate recovery**: Meloxicam q24h × 5-7 days; morphine IM/SC q4-6h PRN first 24-48 hours (assess GCPS)
-4. **Home care**: Meloxicam daily × 7-10 days; oral gabapentin 15 mg/kg TID if high-anxiety patient or chronic pain risk
-
-## Opioid/NSAID Considerations
-
-**Concurrent Use**: NSAIDs + opioids acceptable (multimodal); reduces required opioid dose, lowers GI ulceration risk
-**Corticosteroid Washout**: Avoid NSAIDs <1 week after systemic corticosteroid discontinuation (ulceration risk)
-**Renal Monitoring**: Baseline + 7-14 days into NSAID therapy (assess creatinine, BUN, urine specific gravity); especially critical in geriatric patients, dehydrated animals, or those with pre-existing renal disease
-**Hepatic Monitoring**: Baseline liver enzymes if prolonged NSAID use (>2 weeks) in at-risk patients
-
 ## Key Species Differences
 
-- **Dogs**: Tolerate NSAIDs well; opioid tolerance develops over weeks; gabapentin effective for chronic neuropathic pain
-- **Cats**: Meloxicam dosing controversial/contentious (use judiciously); excellent responders to gabapentin; buprenorphine preferred opioid (higher partial agonist ceiling effect); pain behaviors subtle
+- **Dogs**: Opioid tolerance develops over weeks. Gabapentin is used for chronic neuropathic pain.
+- **Cats**: Pain behaviors can be subtle.
 - **Rabbits/Rodents**: High metabolic rate; shorter analgesic intervals; tramadol less effective; opioids prone to GI stasis (combine with motility agents)
 - **Exotics**: Species-specific pharmacokinetics vary widely; consult specialized resources before prescribing
 

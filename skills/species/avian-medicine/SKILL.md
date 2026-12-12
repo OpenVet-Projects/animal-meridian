@@ -54,7 +54,7 @@ Avian-specific medicine addressing companion birds (psittacines, passerines) and
 - **BUN/creatinine:** Not reliable in birds; values may be present in some assays but have poor clinical correlation.
 - **Bile acids:** NOT useful in avian medicine (different hepatic metabolism than mammals).
 
-**Gout:** Uric acid crystal deposits in joints (visceral or articular gout). Causes lameness, swelling, pain. Associated with dehydration, high-protein diets, renal disease. Management: hydration, NSAIDs (cautiously), dietary adjustment, allopurinol (questionable efficacy).
+**Gout:** Uric acid crystal deposits in joints (visceral or articular gout). Causes lameness, swelling, pain. Associated with dehydration, high-protein diets, renal disease. Refer management to the avian veterinarian. **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 
 ## Crop Anatomy and Emergency Considerations
 
