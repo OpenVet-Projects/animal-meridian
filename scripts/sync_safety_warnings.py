@@ -1,4 +1,4 @@
-"""Keep reviewed warnings in the standalone demo consistent with the cited matrix."""
+"""Render the entire offline checker table from the exposure warning matrix."""
 import argparse
 import html
 import re
@@ -7,22 +7,34 @@ from skilllib import REPO_ROOT
 
 MATRIX = REPO_ROOT / "assets/species-drug-safety-matrix.md"
 DEMO = REPO_ROOT / "demo/safety-checker.html"
+START = "<!-- Begin generated warnings -->"
+END = "<!-- End generated warnings -->"
 
 
 def render(matrix, demo):
-    rows = [line.strip("|").split("|") for line in matrix.splitlines() if line.startswith("|")]
-    species = [cell.strip().lower() for cell in rows[0]]
-    records = {row[0].strip().strip("*"): row for row in rows[2:]}
-
-    def warning(match):
-        row = records[match["substance"]]
-        text = row[species.index(match["species"])].strip()
-        # Reviewed cells use a bold clinical headline followed by its context.
-        headline, detail = re.fullmatch(r"\*\*(.+?)\*\* (.+)", text).groups()
-        return f'{match["start"]}<strong>{html.escape(headline)}</strong> {html.escape(detail)}</td>'
-
-    return re.sub(r'(?P<start><td class="cell-caution" data-substance="(?P<substance>[^"]+)" '
-                  r'data-species="(?P<species>[^"]+)">).*?</td>', warning, demo)
+    if demo.count(START) != 1 or demo.count(END) != 1 or demo.index(START) > demo.index(END):
+        raise ValueError("Expected one generated warning table")
+    rows = [[cell.strip() for cell in line[1:-1].split("|")]
+            for line in matrix.splitlines() if line.startswith("|") and line.endswith("|")]
+    species = re.findall(r'<option value="[a-z]+">([A-Za-z]+)</option>', demo)
+    choices = re.findall(r'<option value="([^"]+)" data-key="[^"]+">', demo)
+    if (not species or len(set(species)) != len(species) or not choices
+            or len(set(choices)) != len(choices) or len(rows) != len(choices) + 2
+            or rows[0] != ["Substance", *species] or [r[0] for r in rows[2:]] != choices):
+        raise ValueError("The warning matrix must cover every species and preset once, in order")
+    lines = ["<tr>" + "".join(f'<th scope="col">{html.escape(s)}</th>' for s in rows[0]) + "</tr>"]
+    for name, *cells in rows[2:]:
+        if len(cells) != len(species):
+            raise ValueError(f"Missing or extra species for {name}")
+        lines.append(f'<tr><th scope="row">{html.escape(name)}</th>')
+        for cell in cells:
+            level, _, detail = cell.partition(". ")
+            if level not in {"Pending", "Caution", "Emergency"}:
+                raise ValueError(f"Invalid warning status for {name}")
+            lines.append(f'<td data-level="{level}" data-detail="{html.escape(detail)}">{level}</td>')
+        lines.append("</tr>")
+    table = "\n      ".join(lines)
+    return demo.split(START)[0] + START + "\n      " + table + "\n      " + END + demo.split(END)[1]
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ description: Calculate toxicity risk for common animal poisonings including choc
 
 ## Overview
 
-Calculate dose-dependent toxicity risk when an animal has ingested a potentially toxic substance. Provides species-specific toxic and lethal dose thresholds, expected clinical signs by dose range, and initial decontamination guidance with time-sensitivity assessment.
+For suspected exposure, contact a veterinarian or animal poison control immediately. Do not wait to gather information or calculate a dose. Use the details below to prepare a veterinary assessment, never to clear an exposure for home monitoring.
 
 ## When to Use
 
@@ -21,8 +21,8 @@ Calculate dose-dependent toxicity risk when an animal has ingested a potentially
 ## Key Capabilities
 
 - Dose-per-kilogram calculation from amount ingested and patient weight
-- Risk stratification (no concern / monitor / treat / critical)
-- Species-specific thresholds (a substance toxic to cats may be safe for dogs)
+- Identify exposures for immediate veterinary review
+- Do not infer that an exposure is harmless from data in another species.
 - Time-since-ingestion assessment for decontamination decisions
 - Common toxicant database with dose-response data
 
@@ -86,11 +86,7 @@ Calculate dose-dependent toxicity risk when an animal has ingested a potentially
 
 4. **Calculate dose per kilogram.** Convert the amount ingested to mg/kg or g/kg of the toxic compound.
 
-5. **Stratify risk:**
-   - **No concern:** Dose below any toxic threshold for this species
-   - **Monitor:** Dose in range where mild signs possible; home monitoring may be appropriate
-   - **Treat:** Dose in range where clinical signs expected; veterinary care recommended
-   - **Critical:** Dose at or above potentially lethal range; emergency veterinary care immediately
+5. **Do not clear an exposure.** Safety determinations are withheld pending veterinary review. Refer suspected exposures to a veterinarian or animal poison control immediately, even when the amount is unknown. Do not delay the call to calculate risk.
 
 6. **Assess decontamination window:**
    - Emesis generally effective within 1-2 hours of ingestion (contraindicated in some situations)
@@ -109,7 +105,7 @@ Calculate dose-dependent toxicity risk when an animal has ingested a potentially
 **Calculated dose:** [X mg/kg] of [toxic compound]
 **Time since ingestion:** [X hours]
 
-**Risk Level:** [NO CONCERN / MONITOR / TREAT / CRITICAL]
+**Veterinary referral:** Contact a veterinarian or animal poison control immediately.
 
 **Toxic thresholds for [species]:**
 - Mild signs at: [X mg/kg]

@@ -34,9 +34,9 @@ Feline-specific clinical medicine addressing the unique metabolic vulnerabilitie
 
 Cats are **deficient in hepatic UDP-glucuronosyltransferase (UDP-GT)** activity. This critical metabolic pathway detoxifies:
 - **Acetaminophen:** Extremely toxic. Clinical signs (methemoglobinemia, facial/paw edema, cyanosis) reported at doses as low as 10 mg/kg. Hepatotoxicity and death at 50-100 mg/kg. There is no established safe dose. Do not use in cats under any circumstances.
-- **Permethrin:** Neurotoxin in cats. Tremors, seizures, death at concentrations safe in dogs (topical flea treatments cause toxicity).
+- **Permethrin.** Neurotoxin in cats. Exposure to topical flea treatments can cause tremors, seizures and death. Contact a veterinarian immediately after suspected exposure.
 - **Phenolic compounds:** Disinfectants, essential oils (tea tree, citrus, eucalyptus, lavender), aspirin (minor).
-- **Certain NSAIDs:** Ibuprofen metabolized by glucuronidation; use only feline-approved drugs (carprofen, meloxicam) at lowest effective doses.
+- **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids. Retain the [US FDA boxed warning about repeated meloxicam use in cats](https://www.fda.gov/animal-veterinary/product-safety-information/information-about-boxed-warning-meloxicam-labels-regarding-safety-risks-cats).
 - **Lily toxins:** True lilies (Lilium, Hemerocallis spp.) cause acute kidney injury; ingestion of even 1-2 petals or pollen can be fatal.
 
 ## Stress Hyperglycemia vs. Diabetes Mellitus

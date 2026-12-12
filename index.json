@@ -53,9 +53,8 @@
     {
       "name": "fluid-therapy",
       "category": "clinical",
-      "description": "Dehydration assessment, crystalloid vs. colloid selection, resuscitation bolus protocols by species, maintenance calculation, electrolyte correction and potassium supplementation.",
-      "path": "skills/clinical/fluid-therapy/SKILL.md",
-      "review_record": "docs/clinical-review-2026.md"
+      "description": "Fluid and electrolyte calculations are withheld pending veterinary review. Gather information for a veterinarian without estimating a dose, volume or rate.",
+      "path": "skills/clinical/fluid-therapy/SKILL.md"
     },
     {
       "name": "laboratory-interpretation",
@@ -84,7 +83,7 @@
     {
       "name": "pain-assessment",
       "category": "clinical",
-      "description": "Glasgow Composite Pain Scale (dogs), FMPI/UNESP-Botucatu (cats), Colorado State pain scales, multimodal analgesia ladder, species-specific pain indicators, opioid/NSAID protocols with dosing.",
+      "description": "Pain assessment tools and species-specific indicators. NSAID regimens and perioperative examples are withheld pending veterinary review.",
       "path": "skills/clinical/pain-assessment/SKILL.md"
     },
     {
@@ -120,7 +119,7 @@
     {
       "name": "farad-withdrawal",
       "category": "databases",
-      "description": "Access FARAD (Food Animal Residue Avoidance Databank) for drug withdrawal recommendations in food-producing animals. Covers meat, milk, and egg withdrawal intervals including extralabel use guidance.",
+      "description": "Prepare a food-animal withdrawal inquiry for a veterinarian. Numerical estimates and examples attributed to FARAD are withheld pending veterinary review.",
       "path": "skills/databases/farad-withdrawal/SKILL.md"
     },
     {
@@ -222,13 +221,13 @@
     {
       "name": "veterinary-drug-lookup",
       "category": "pharma",
-      "description": "Species-specific veterinary drug information including dosing, contraindications, and safety warnings. Use when asked about animal medications, drug doses, or veterinary pharmacology.",
+      "description": "Species-specific veterinary drug information, contraindications and warnings. NSAID regimens and food-animal withdrawal estimates are withheld pending veterinary review.",
       "path": "skills/pharma/veterinary-drug-lookup/SKILL.md"
     },
     {
       "name": "withdrawal-times",
       "category": "pharma",
-      "description": "Food animal drug withdrawal time lookup for meat, milk, and egg residue avoidance. References FARAD (Food Animal Residue Avoidance Databank) and FDA-approved label withdrawal periods.",
+      "description": "Food-animal withdrawal estimates are withheld pending veterinary review. Gather product, animal and commodity details for a veterinarian to check the applicable label or case-specific determination.",
       "path": "skills/pharma/withdrawal-times/SKILL.md"
     },
     {
@@ -246,15 +245,14 @@
     {
       "name": "lethal-variance-detection",
       "category": "safety",
-      "description": "Detect drugs and substances with extreme safety variance across species where a safe dose in one species is lethal in another. CRITICAL SAFETY SKILL. Use before returning any drug information.",
+      "description": "Flag species-specific hazards and escalate possible exposures to a veterinarian. Cross-species clearance and comparison doses are withheld pending veterinary review.",
       "path": "skills/safety/lethal-variance-detection/SKILL.md"
     },
     {
       "name": "nsaid-safety",
       "category": "safety",
-      "description": "NSAID comparison (meloxicam, carprofen, deracoxib, firocoxib, robenacoxib), species-specific dosing, GI ulceration risk factors, renal monitoring protocols, corticosteroid washout requirements, COX-1 vs. COX-2 selectivity.",
-      "path": "skills/safety/nsaid-safety/SKILL.md",
-      "review_record": "docs/clinical-review-2026.md"
+      "description": "NSAID regimens and product comparisons are withheld pending veterinary review. Identify missing label information and potential interactions for the treating veterinarian.",
+      "path": "skills/safety/nsaid-safety/SKILL.md"
     },
     {
       "name": "toxicology-calculator",
@@ -289,7 +287,7 @@
     {
       "name": "equine-medicine",
       "category": "species",
-      "description": "Equine-specific clinical medicine covering colic assessment and classification, laminitis grading, lameness evaluation, NSAID use (phenylbutazone, flunixin), pre-purchase examination, Cushing's/PPID, and equine metabolic syndrome. Hindgut fermenter physiology fundamentally differs from small animals.",
+      "description": "Equine colic, laminitis, lameness, pre-purchase examinations, PPID and metabolic syndrome. NSAID regimens are withheld pending veterinary review.",
       "path": "skills/species/equine-medicine/SKILL.md"
     },
     {

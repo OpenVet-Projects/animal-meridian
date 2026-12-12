@@ -81,7 +81,7 @@ Species-specific anesthesia protocols including premedication, induction, mainte
 3. **Select premedication** based on species, temperament, and procedure. Account for breed-specific contraindications.
 4. **Select induction agent** and calculate dose. Titrate to effect.
 5. **Intubate and maintain** on inhalant or injectable protocol. Monitor continuously (SpO2, ETCO2, ECG, BP, temperature).
-6. **Manage analgesia** throughout: multimodal approach (opioid + NSAID + local block where possible).
+6. Review the analgesia plan with the anesthetist. **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 7. **Recovery monitoring** until patient is extubated, normothermic, and ambulatory.
 
 ## Limitations

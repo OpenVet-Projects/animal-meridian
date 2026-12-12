@@ -28,7 +28,7 @@ Evaluate potential drug-drug interactions in veterinary patients. Drug interacti
    - **Major:** Significant risk requiring alternative therapy or intensive monitoring
    - **Moderate:** May require dose adjustment or monitoring
    - **Minor:** Minimal clinical significance but document
-5. Provide management recommendation for each interaction found.
+5. **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids. For other drugs, describe the interaction and refer management to the treating veterinarian.
 
 ## Common Veterinary Drug Interactions
 
@@ -58,7 +58,7 @@ Evaluate potential drug-drug interactions in veterinary patients. Drug interacti
    - **Clinical effect:** [What could happen]
    - **Management:** [What to do about it]
 
-**No interactions found between:** [List non-interacting pairs]
+**Unknown or unverified interactions:** [Pairs needing veterinary review]
 ```
 
 ## Limitations

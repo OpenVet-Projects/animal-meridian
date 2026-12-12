@@ -42,6 +42,101 @@ def assessment_link(identifier):
     return "https://vetevidence.com/?" + urlencode({field: identifier})
 
 
+def _group_rows(rows):
+    """Connect confirmed aliases transitively, even if a bridging row arrives last."""
+    groups = []
+    for row in rows:
+        # A failed duplicate or linked alias can veto a stale positive result.
+        # Keep the original error on its own row for reporting.
+        keys = row.pop("_aliases")
+        members = [row]
+        for group in groups[:]:
+            if keys.intersection(group[0]):
+                keys.update(group[0])
+                members.extend(group[1])
+                groups.remove(group)
+        groups.append((keys, members))
+    return groups
+
+
+def _reconcile(keys, members):
+    # Keep every submitted row. Conflicting identities must not be combined
+    # into one assessment, even if the bridge is a shared DOI.
+    conflict = any(sum(bool(re.fullmatch(pattern, key)) for key in keys) > 1
+                   for pattern in (r"[0-9]+", r"pmc[0-9]+", r"10\..+"))
+    if conflict:
+        for row in members:
+            row["error"] = row["error"] or "Conflicting source identifiers. Check the original record."
+            row["eligible"] = False
+            row["eligibility_reason"] = row["error"]
+            row["tier"] = row["clinical_use_tier"] = None
+        return
+
+    # Match the web review's most cautious snapshot. A missing status, a
+    # service veto or an invalid grade cannot be rescued by a cached alias.
+    order = {"retracted": 0, "predatory": 1, "preprint": 3, "verified": 4}
+    def priority(row):
+        grade = row["tier"]
+        return (row["eligible"], order.get(row["verification"], 2),
+                -list(TIERS.values()).index(grade) if grade else 0,
+                not row["provisional"], row["identifier"])
+    selected = min(members, key=priority)
+    # Keep the explicit population even if the selected grade is from an
+    # older alias carrying only animal indexing.
+    populations = {row["population"] for row in members if row["population"]}
+    population = selected["population"]
+    species = selected["species_applicability"]
+    clinical = selected["clinical_use_tier"]
+    if populations:
+        population = ("mixed" if "mixed" in populations else
+                      next(iter(populations)) if len(populations) == 1 else "undetermined")
+        matches = [row for row in members if row["population"] == population]
+        species = matches[0]["species_applicability"] if matches else "Species unclear"
+        clinical = None
+        if selected["eligible"] and population in ("human", "animal"):
+            grades = [row["clinical_use_tier"] for row in matches]
+            if grades and all(grades):
+                rank = list(TIERS.values()).index
+                weakest = max(grades, key=rank)
+                if rank(weakest) >= rank(selected["tier"]):
+                    clinical = weakest
+    for row in members:
+        row["population"] = population
+        row["species_applicability"] = species
+        row["clinical_use_tier"] = clinical
+        for key in ("eligible", "eligibility_reason", "tier", "verification",
+                    "provisional", "assessment_basis"):
+            row[key] = selected[key]
+
+
+def _species(source, signals):
+    population = source.get("population")
+    evidence = source.get("species_evidence") or []
+    if not isinstance(evidence, list) or not all(isinstance(e, str) for e in evidence):
+        raise ValueError("VetEvidence returned unexpected species metadata.")
+    indexed = [e for e in evidence if e.startswith("PubMed indexing:")]
+    mixed_index = "PubMed indexing: Humans" in indexed and len(set(indexed)) > 1
+    if mixed_index and len(indexed) == len(evidence) and population in ("mixed", "undetermined"):
+        return "Mixed human and animal indexing"
+    if population == "mixed":
+        return "Mixed human and animal population"
+    if population == "human":
+        return "Human study population"
+    if population and population != "animal":
+        return "Species unclear"
+    detail = source.get("species") or next((s.get("detail") for s in signals
+                  if isinstance(s, dict) and s.get("name") == "Species applicability"), None)
+    if mixed_index:
+        return "Mixed human and animal indexing"
+    if indexed:
+        return f"Indexed species: {detail}" if detail else "Species unclear"
+    if any(e.startswith("Title:") for e in evidence):
+        return f"Suggested by title: {detail}" if detail else "Species unclear"
+    if any(e.startswith("Abstract:") for e in evidence):
+        return f"Suggested by abstract: {detail}" if detail else "Species unclear"
+    return "Species unclear" if source.get("species") else detail
+
+
 def summarize(identifiers, payload):
     if not isinstance(payload, dict) or not isinstance(payload.get("results"), list):
         raise ValueError("VetEvidence returned an unexpected response.")
@@ -56,26 +151,52 @@ def summarize(identifiers, payload):
         queue = by_id[identifier]
         row = queue.popleft() if queue else {"error": "No result returned"}
         error = row.get("error")
-        tier = TIERS.get(row.get("effective_tier"))
         verification = row.get("verifiability")
-        if verification in ("retracted", "predatory"):
-            tier = None
         signals = row.get("dimension_signals") or []
         source = row.get("source") or {}
-        if not isinstance(source, dict) or not isinstance(signals, list):
+        if (not isinstance(source, dict) or not isinstance(signals, list)
+                or (verification is not None and not isinstance(verification, str))):
             raise ValueError("VetEvidence returned unexpected source metadata.")
-        species = next((s.get("detail") for s in signals
-                        if isinstance(s, dict) and s.get("name") == "Species applicability"), None)
-        title = source.get("title")
+        aliases = {identifier.lower()}
+        for kind, pattern in (("pmid", r"[1-9][0-9]*"), ("pmcid", r"pmc[1-9][0-9]*"),
+                              ("doi", r"10\.[0-9]{4,9}/\S+")):
+            value = source.get(kind)
+            if value is None:
+                continue
+            if not isinstance(value, str) or not re.fullmatch(pattern, value, re.I):
+                raise ValueError("VetEvidence returned an invalid source identifier.")
+            aliases.add(value.lower())
+        tier = TIERS.get(str(row.get("effective_tier")))
+        eligible = bool(not error and row.get("eligible") is True and tier and
+                        verification in ("verified", "preprint") and source)
+        reason = None
+        if not eligible:
+            reason = error or row.get("eligibility_reason")
+            if not reason and verification in ("verified", "preprint") and row.get("eligible") is not True:
+                reason = "VetEvidence has not confirmed eligibility for this source."
+            reason = reason or f"No usable tier ({verification or 'unknown status'})"
         results.append({
             "identifier": identifier,
-            "tier": tier if not error else None,
+            "tier": tier if eligible else None,
+            "clinical_use_tier": TIERS.get(str(row.get("clinical_use_tier"))) if eligible else None,
             "verification": verification,
-            "species_applicability": species,
-            "title": title,
+            "eligible": eligible,
+            "eligibility_reason": reason,
+            "provisional": bool(row.get("provisional")),
+            "assessment_basis": row.get("assessment_basis"),
+            "population": source.get("population") if isinstance(source.get("population"), str) else None,
+            "species_applicability": _species(source, signals),
+            "title": source.get("title"),
             "error": error,
             "url": assessment_link(identifier),
+            "_aliases": aliases,
         })
+    if any(by_id.values()):
+        raise ValueError("VetEvidence returned extra results for a submitted identifier.")
+    for keys, members in _group_rows(results):
+        _reconcile(keys, members)
+    for row in results:
+        row.pop("_aliases", None)
     return {"results": results, "notes": payload.get("notes", [])}
 
 
@@ -93,12 +214,14 @@ def report(assessment, output, errors):
 
     writer = csv.writer(output, delimiter="\t", lineterminator="\n")
     writer.writerow(("Identifier", "VECS tier", "Source verification", "Species applicability",
-                     "Title", "Status", "VetEvidence"))
+                     "Title", "Status", "VetEvidence", "Clinical-use tier", "Assessment basis", "Eligibility reason"))
     for row in assessment["results"]:
-        status = row["error"] or ("Assessed" if row["tier"] else "No usable tier")
+        status = row["error"] or ("No usable tier" if not row["eligible"] else
+                                  "Provisional" if row["provisional"] else "Assessed")
         writer.writerow((row["identifier"], row["tier"] or "—", spreadsheet_text(row["verification"]),
                          spreadsheet_text(row["species_applicability"]), spreadsheet_text(row["title"]),
-                         spreadsheet_text(status), row["url"]))
+                         spreadsheet_text(status), row["url"], row["clinical_use_tier"] or "—",
+                         spreadsheet_text(row["assessment_basis"]), spreadsheet_text(row["eligibility_reason"])))
     for note in assessment["notes"]:
         print(note, file=errors)
     return int(any(row["error"] for row in assessment["results"]))

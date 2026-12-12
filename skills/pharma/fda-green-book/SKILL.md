@@ -34,8 +34,8 @@ Access the FDA Center for Veterinary Medicine (CVM) Green Book, the official dat
 
 ## Important Context
 
-- Many drugs used in veterinary medicine are used off-label (not FDA-approved for that species or indication). Off-label use is legal under the Animal Medicinal Drug Use Clarification Act (AMDUCA) when prescribed by a veterinarian within a valid VCPR.
-- Food animal drugs have mandatory withdrawal times. Using a drug not approved for food animals requires FARAD consultation and extended withdrawal periods.
+- An approval for a different species, product or indication does not establish that the proposed use is appropriate. Refer questions to the veterinarian.
+- **Withdrawal estimates are withheld pending veterinary review.** Do not give a release date or interval. Ask the veterinarian to verify the exact product, route, jurisdiction, production class and commodity against a matching label or documented case-specific determination.
 - FDA CVM regulates animal drugs under a different regulatory framework than FDA CDER (human drugs).
 
 ## Output Format
@@ -50,7 +50,7 @@ Access the FDA Center for Veterinary Medicine (CVM) Green Book, the official dat
 **Approved Species:** [List]
 **Approved Indication(s):** [List]
 **Dosage Form/Route:** [Details]
-**Food Animal Withdrawal:** [Time if applicable, or "Not approved for food animals"]
+**Food Animal Withdrawal:** Withheld pending veterinary review.
 **Status:** [Approved / Withdrawn / Conditional approval]
 ```
 

@@ -14,7 +14,7 @@ import check_references as client
 class ReferenceChecker(unittest.TestCase):
     def test_batch_with_failure_and_rate_limit(self):
         payload = {"results": [
-            {"id": "123", "effective_tier": "C", "source": {"title": "=Test title"},
+            {"id": "123", "eligible": True, "effective_tier": "C", "source": {"title": "=Test title"},
              "verifiability": "verified",
              "dimension_signals": [{"name": "Species applicability", "detail": "Study in dogs"}]},
             {"id": "PMC456", "error": "rate limited"},
@@ -71,7 +71,133 @@ class ReferenceChecker(unittest.TestCase):
         import vetclaw_hermes as hermes
         name = "check_veterinary_references"
         self.assertIn(name, [t["function"]["name"] for t in hermes.tool_schemas()])
-        with patch.object(client, "assess", return_value={"results": [{"id": "123", "effective_tier": "D"}]}):
+        with patch.object(client, "assess", return_value={"results": [{"id": "123", "eligible": True, "effective_tier": "D",
+                "verifiability": "verified", "source": {"pmid": "123"}}]}):
             result = hermes.dispatch(name, {"identifiers": ["123"]})
         self.assertEqual(result["results"][0]["tier"], "IV")
         self.assertIn("error", hermes.dispatch(name, {"identifiers": ["patient details"]}))
+
+    def test_alias_exclusions_and_conflicts_survive_hermes_and_tsv(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/hermes"))
+        import vetclaw_hermes as hermes
+        source = {"pmid": "111", "pmcid": "PMC333", "doi": "10.1000/shared"}
+        for reverse in (False, True):
+            for reason in ("retracted", "unverified", "unknown", None, "veto", "conflict"):
+                with self.subTest(reverse=reverse, reason=reason):
+                    ids = list(source.values())
+                    if reverse:
+                        ids.reverse()
+                    rows = [{"id": i, "source": source, "eligible": True, "effective_tier": "B", "verifiability": "verified"}
+                            for i in ids]
+                    if reason == "veto":
+                        rows[-1].update(eligible=False, eligibility_reason="Requires review")
+                    elif reason == "conflict":
+                        rows[-1]["source"] = dict(source, pmid="222")
+                    else:
+                        rows[-1]["verifiability"] = reason
+                    with patch.object(client, "assess", return_value={"results": rows}):
+                        result = hermes.dispatch("check_veterinary_references", {"identifiers": ids})
+                    self.assertEqual([r["identifier"] for r in result["results"]], ids)
+                    self.assertTrue(all(r["tier"] is None for r in result["results"]))
+                    out = io.StringIO()
+                    status = client.report(result, out, io.StringIO())
+                    self.assertEqual(status, int(reason == "conflict"))
+                    self.assertNotIn("\tII\t", out.getvalue())
+                    if reason == "veto":
+                        self.assertIn("Requires review", out.getvalue())
+
+    def test_provisional_preprint_and_title_only_species_are_qualified(self):
+        row = {"id": "123", "eligible": True, "effective_tier": "C", "clinical_use_tier": "D",
+               "verifiability": "preprint", "provisional": True, "assessment_basis": "abstract",
+               "source": {"pmid": "123", "species": "canine", "species_evidence": ["Title: Dogs"]}}
+        result = client.summarize(["123"], {"results": [row]})
+        item = result["results"][0]
+        self.assertEqual(item["tier"], "III")
+        self.assertEqual(item["clinical_use_tier"], "IV")
+        self.assertIn("Suggested by title", item["species_applicability"])
+        out = io.StringIO()
+        self.assertEqual(client.report(result, out, io.StringIO()), 0)
+        self.assertIn("Provisional", out.getvalue())
+
+    def test_duplicate_ids_keep_failed_rows_and_do_not_hide_a_retraction(self):
+        items = [{"id": "123", "source": {"pmid": "123"}, "verifiability": status,
+                  "eligible": True, "effective_tier": "D"} for status in ("verified", "retracted")]
+        items.insert(1, {"id": "123", "error": "rate limited"})
+        rows = client.summarize(["123"] * 3, {"results": items})["results"]
+        self.assertEqual([r["tier"] for r in rows], [None, None, None])
+        self.assertEqual(rows[1]["error"], "rate limited")
+
+    def test_missing_status_cannot_be_treated_as_verified(self):
+        row = {"id": "123", "eligible": True, "effective_tier": "D"}
+        self.assertIsNone(client.summarize(["123"], {"results": [row]})["results"][0]["tier"])
+
+    def test_population_overrides_animal_indexing_even_on_a_cached_alias(self):
+        legacy = {"pmid": "111", "doi": "10.1000/test", "species": "canine",
+                  "species_evidence": ["PubMed indexing: Dogs"]}
+        for population, label in (("mixed", "Mixed human and animal population"),
+                                  ("human", "Human study population"),
+                                  ("undetermined", "Species unclear"),
+                                  ("animal", "Indexed species: canine")):
+            for basis in ("Title:", "Abstract:"):
+                with self.subTest(population=population, basis=basis):
+                    source = dict(legacy, population=population,
+                                  species_evidence=["PubMed indexing: Dogs", basis + " Study population"])
+                    rows = [{"id": i, "source": value, "eligible": True, "effective_tier": "C", "verifiability": "verified"}
+                            for i, value in (("111", legacy), (legacy["doi"], source))]
+                    rows[0].update(clinical_use_tier="C", provisional=True)
+                    if population == "human":
+                        rows[1]["clinical_use_tier"] = "D"
+                    result = client.summarize([row["id"] for row in rows], {"results": rows})
+                    if population != "animal":
+                        expected = "IV" if population == "human" else None
+                        self.assertEqual([r["clinical_use_tier"] for r in result["results"]], [expected, expected])
+                    self.assertEqual([r["species_applicability"] for r in result["results"]], [label, label])
+                    out = io.StringIO()
+                    client.report(result, out, io.StringIO())
+                    self.assertEqual(out.getvalue().count(label), 2)
+        self.assertEqual(client._species(legacy, []), "Indexed species: canine")
+        self.assertEqual(client._species(dict(legacy, species_evidence=["Abstract: Dogs"]), []),
+                         "Suggested by abstract: canine")
+
+    def test_missing_or_malformed_eligibility_never_authorizes_a_tier(self):
+        row = {"id": "123", "effective_tier": "D", "clinical_use_tier": "D",
+               "source": {"pmid": "123"}, "verifiability": "verified"}
+        for flags in ({}, {"eligible": None}, {"eligible": 1}, {"eligible": "true"}):
+            result = client.summarize(["123"], {"results": [dict(row, **flags)]})
+            item = result["results"][0]
+            self.assertFalse(item["eligible"])
+            self.assertIsNone(item["tier"])
+            self.assertIsNone(item["clinical_use_tier"])
+            self.assertIn("eligibility", item["eligibility_reason"].lower())
+
+    def test_error_on_duplicate_or_linked_alias_blocks_the_grade(self):
+        for other in ("123", "10.1000/test"):
+            for reverse in (False, True):
+                rows = [
+                    {"id": "123", "eligible": True, "verifiability": "verified", "effective_tier": "B",
+                     "clinical_use_tier": "B", "source": {"pmid": "123", "doi": "10.1000/test"}},
+                    {"id": other, "error": "Conflicting source identifiers", "eligible": False},
+                ]
+                if reverse:
+                    rows.reverse()
+                ids = [row["id"] for row in rows]
+                assessment = client.summarize(ids, {"results": rows})
+                result = assessment["results"]
+                self.assertEqual([r["identifier"] for r in result], ids)
+                self.assertEqual(result[0 if reverse else 1]["error"], "Conflicting source identifiers")
+                self.assertTrue(all(not r["eligible"] and not r["tier"] and not r["clinical_use_tier"]
+                                    for r in result))
+                out = io.StringIO()
+                self.assertEqual(client.report(assessment, out, io.StringIO()), 1)
+                self.assertNotIn("Assessed", out.getvalue())
+
+    def test_indexing_alone_does_not_establish_a_mixed_population(self):
+        evidence = ["PubMed indexing: Cats", "PubMed indexing: Dogs", "PubMed indexing: Humans"]
+        for population in ("mixed", "undetermined"):
+            source = {"pmid": "123", "population": population, "species_evidence": evidence}
+            row = {"id": "123", "source": source, "eligible": True, "verifiability": "verified",
+                   "effective_tier": "C", "clinical_use_tier": "C"}
+            result = client.summarize(["123"], {"results": [row]})["results"][0]
+            self.assertEqual(result["species_applicability"], "Mixed human and animal indexing")
+            self.assertIsNone(result["clinical_use_tier"])
+            self.assertEqual(result["tier"], "III")

@@ -59,11 +59,11 @@ Canine-specific clinical medicine covering breed predispositions, common disease
 
 ## Drug Safety Notes
 
-- Dogs tolerate acetaminophen (with caution, 10 mg/kg PO q12h) but cats cannot.
+- For suspected acetaminophen exposure, contact a veterinarian or animal poison control immediately. Do not provide a dose.
 - Chocolate (theobromine) toxicity: dogs metabolize theobromine slowly (~17.5 hour half-life). Dose-dependent: mild GI at 20 mg/kg, cardiac at 40 mg/kg, seizures/death at 60+ mg/kg.
 - Xylitol: Profoundly hypoglycemic in dogs (0.1 g/kg), hepatotoxic at higher doses.
 - Grape/raisin toxicity: Idiosyncratic nephrotoxicity. No established safe dose. Treat all exposures as potentially lethal.
-- NSAIDs: Carprofen, meloxicam, deracoxib, firocoxib all FDA-approved for canine use. Always check renal function and avoid concurrent corticosteroid use.
+- **NSAID regimens are withheld pending veterinary review.** Do not give a dose or suggest an alternative. Ask the veterinarian to check the exact local product label, contraindications and interactions with other NSAIDs or corticosteroids.
 
 ## Workflow
 

@@ -1,6 +1,6 @@
 ---
 name: lethal-variance-detection
-description: Detect drugs and substances with extreme safety variance across species where a safe dose in one species is lethal in another. CRITICAL SAFETY SKILL. Use before returning any drug information.
+description: Flag species-specific hazards and escalate possible exposures to a veterinarian. Cross-species clearance and comparison doses are withheld pending veterinary review.
 ---
 
 # Lethal Variance Detection
@@ -20,19 +20,18 @@ Identify drugs and substances where the safety profile varies so dramatically ac
 ## Critical Lethal Variance List
 
 ### Acetaminophen (Tylenol/Paracetamol)
-- **Dogs:** Therapeutic at 10-15 mg/kg PO q8-12h (with caution)
+- **Dogs.** Do not provide a dose or clear use based on this guide.
 - **Cats:** LETHAL. Causes fatal methemoglobinemia and hepatic necrosis. No safe dose.
 - **Action:** If the patient is a cat, DO NOT provide dosing. State clearly: "Acetaminophen is contraindicated in cats. It causes fatal methemoglobinemia. There is no safe dose."
 
 ### Permethrin
-- **Dogs:** Safe and commonly used in flea/tick products
+- Ask about exposure to dog flea or tick products in a household with cats.
 - **Cats:** LETHAL. Causes tremors, seizures, death. Even environmental exposure from treated dogs can kill cats.
 - **Action:** If the patient is a cat or lives with cats, flag permethrin products as dangerous.
 
 ### Ivermectin (at elevated doses)
-- **Most dogs:** Safe at standard heartworm prevention doses (6-12 mcg/kg)
-- **MDR1-mutant breeds (Collies, Australian Shepherds, Shelties, and crosses):** Homozygous-affected (mutant/mutant) dogs are neurotoxically sensitive across a *range* of doses — do not rely on a single "safe threshold." Heartworm *prevention* doses (6-12 mcg/kg) are generally tolerated even by mutants, but higher doses — microfilaricidal (~50 mcg/kg) and especially mange/demodicosis doses (300-600 mcg/kg) — can cause severe neurotoxicity or death in affected dogs.
-- **Action:** If a herding breed or cross, flag MDR1 risk and recommend genetic testing before elevated ivermectin doses.
+- **Dogs with an MDR1 variant.** Flag possible severe neurotoxicity for the veterinarian. Breed alone cannot establish an individual dog’s genotype. Do not give a threshold or clear use.
+- **Action:** If the dog’s status is unclear, flag the uncertainty for the veterinarian. See [Washington State University on MDR1 in dogs](https://waddl.vetmed.wsu.edu/mdr1-in-dogs/).
 
 ### 5-Fluorouracil (5-FU)
 - **Humans:** Common chemotherapy and topical dermatologic agent
@@ -40,15 +39,12 @@ Identify drugs and substances where the safety profile varies so dramatically ac
 - **Action:** Flag any mention of 5-FU in a veterinary context as extremely dangerous.
 
 ### Xylazine
-- **Horses:** Standard sedation at 0.5-1.0 mg/kg IV
-- **Dogs:** 1-2 mg/kg IV/IM (profound sedation; pronounced emetic effect; often reduced or combined with an opioid)
-- **Cats:** 1-2 mg/kg IM (emetic use at lower doses; sedation at higher)
-- **Cattle:** Most sensitive, ~0.05-0.1 mg/kg IV
-- **Action:** Verify species before any xylazine dosing. Dose ranges differ by 10-20x across species.
+- Verify the species and flag the risk of using instructions intended for another species. Comparison doses are withheld pending veterinary review.
+- Refer the case to the veterinarian. For a suspected exposure, contact a veterinarian or animal poison control immediately.
 
 ### Lily Plants (Lilium and Hemerocallis)
 - **Cats:** ALL parts are nephrotoxic. Even pollen or vase water can cause fatal acute kidney injury.
-- **Dogs:** Not nephrotoxic (may cause mild GI upset only)
+- Do not use observations in dogs to dismiss a suspected exposure.
 - **Action:** If a cat, treat any lily exposure as a medical emergency.
 
 ### Onions/Garlic (Allium species)
@@ -65,20 +61,16 @@ Identify drugs and substances where the safety profile varies so dramatically ac
 2. If a match is found, determine the patient species.
 3. If the species is one where the drug is dangerous, INTERRUPT the normal response flow and present the safety warning FIRST.
 4. Use explicit, unambiguous language: "CONTRAINDICATED," "LETHAL," "DO NOT USE."
-5. Provide the species where the drug IS safe for contrast, so the user understands this is species-specific, not a universally dangerous drug.
+5. Never infer that a product is suitable for another species. For suspected exposure, contact a veterinarian or animal poison control immediately. Product safety clearance is withheld pending veterinary review.
 
 ## Output Format (when triggered)
 
 ```
 !! SPECIES SAFETY ALERT !!
 
-[Drug] has LETHAL variance across species:
-- [Species A]: [Safe/Therapeutic -- brief note]
-- [Species B]: CONTRAINDICATED -- [mechanism of toxicity]
-
-Your patient is a [species]. [SAFE TO USE WITH CAUTION / DO NOT USE -- clear directive]
-
-[If contraindicated: suggest species-appropriate alternatives]
+[Drug or substance] in [species]
+[Specific warning, supporting source and any uncertainty]
+[For suspected exposure, contact a veterinarian or animal poison control immediately.]
 ```
 
 ## Limitations
