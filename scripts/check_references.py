@@ -18,6 +18,10 @@ PMID = re.compile(r"(?:https?://(?:pubmed\.ncbi\.nlm\.nih\.gov|(?:www\.)?ncbi\.n
 PMCID = re.compile(r"(?:https?://(?:pmc\.ncbi\.nlm\.nih\.gov|(?:www\.)?ncbi\.nlm\.nih\.gov/pmc)/articles/)?"
                    r"(PMC[1-9][0-9]{0,7})/?", re.I | re.ASCII)
 DOI = re.compile(r"10\.[0-9]{4,9}/[A-Za-z0-9._;()/+:-]+")
+# Legacy serial article DOIs use paired delimiters around a page and code.
+# Only accept those delimiters inside this complete bibliographic format.
+SICI_DOI = re.compile(r"10\.[0-9]{4,9}/[0-9]{4}-[0-9]{3}[0-9X]\([0-9]{4}\)[0-9]+"
+                      r"(?:<[0-9]+:[a-z0-9]+>|\[[0-9]+:[a-z0-9]+\])2\.0\.co;2", re.I | re.ASCII)
 TIERS = {"A": "I", "B": "II", "C": "III", "D": "IV", "E": "V"}
 MIXED_INDEX = "Mixed human and animal indexing"
 
@@ -31,6 +35,8 @@ def _identifier(value):
             if match:
                 return match[1].upper()
         doi = unquote(re.sub(r"^https?://(?:dx\.)?doi\.org/", "", value, flags=re.I | re.ASCII))
+        if SICI_DOI.fullmatch(doi):
+            return doi
         if (DOI.fullmatch(doi) and not doi.endswith("/") and
                 not re.search(r";(?:PMID|PMCID|DOI):", doi, re.I)):
             return doi
@@ -194,6 +200,7 @@ def summarize(identifiers, payload):
                 or (verification is not None and not isinstance(verification, str))):
             raise ValueError("VetEvidence returned unexpected source metadata.")
         aliases = {identifier.lower()}
+        has_source_id = False
         for kind, pattern in (("pmid", r"[1-9][0-9]*"), ("pmcid", r"pmc[1-9][0-9]*"),
                               ("doi", r"10\.[0-9]{4,9}/\S+")):
             value = source.get(kind)
@@ -202,7 +209,16 @@ def summarize(identifiers, payload):
             if not isinstance(value, str) or not re.fullmatch(pattern, value, re.I):
                 raise ValueError("VetEvidence returned an invalid source identifier.")
             aliases.add(value.lower())
+            has_source_id = True
         tier = TIERS.get(str(row.get("effective_tier")))
+        # Older results can have a title but no identifier fields. A modern
+        # response explicitly missing every identifier is an incomplete lookup.
+        title = source.get("title")
+        legacy_title = (not any(key in source for key in ("pmid", "pmcid", "doi"))
+                        and isinstance(title, str) and title.strip())
+        if (not error and row.get("eligible") is True and verification in ("verified", "preprint")
+                and (not tier or not (has_source_id or legacy_title))):
+            error = "VetEvidence returned an incomplete source or grade."
         # Keep the service's explanatory suffix in the display, not in the
         # species comparison against an alias with a structured label.
         species = re.sub(r"\. No target patient species was supplied\.$", "",

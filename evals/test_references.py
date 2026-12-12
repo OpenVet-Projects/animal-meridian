@@ -308,3 +308,58 @@ class ReferenceChecker(unittest.TestCase):
         with patch.object(client, "urlopen", side_effect=OSError("PRIVATE_MARKER")), redirect_stderr(err):
             self.assertEqual(client.main(["111"]), 1)
         self.assertNotIn("PRIVATE_MARKER", err.getvalue())
+
+    def test_incomplete_positive_results_block_aliases_and_fail_the_lookup(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/hermes"))
+        import vetclaw_hermes as hermes
+        ids = ["111", "10.1000/test", "222"]
+        positive = {"eligible": True, "verifiability": "verified",
+                    "effective_tier": "C", "clinical_use_tier": "C"}
+        linked = dict(positive, id=ids[0], source={"pmid": ids[0], "doi": ids[1]})
+        control = dict(positive, id=ids[2], source={"pmid": ids[2]})
+        for fields in ({}, {"source": None}, {"source": {}},
+                       {"source": {"pmid": None, "doi": None, "pmcid": None, "title": "No identity"}},
+                       {"source": {"title": " "}}, {"source": {"pmid": None}},
+                       {"source": {"doi": ids[1]}, "effective_tier": None}):
+            for reverse in (False, True):
+                order = ids[::-1] if reverse else ids
+                batch = {"results": [control, dict(positive, id=ids[1], **fields), linked]}
+                with self.subTest(fields=fields, reverse=reverse), patch.object(client, "assess", return_value=batch):
+                    result = hermes.dispatch("check_veterinary_references", {"identifiers": order})
+                    rows = {r["identifier"]: r for r in result["results"]}
+                    self.assertTrue(rows[ids[1]]["error"])
+                    for key in ids[:2]:
+                        self.assertFalse(rows[key]["eligible"])
+                        self.assertIsNone(rows[key]["tier"])
+                        self.assertIsNone(rows[key]["clinical_use_tier"])
+                    self.assertEqual(rows[ids[2]]["tier"], "III")
+                    out = io.StringIO()
+                    with redirect_stdout(out), redirect_stderr(io.StringIO()):
+                        self.assertEqual(client.main(order), 1)
+                    records = list(csv.DictReader(io.StringIO(out.getvalue()), delimiter="\t"))
+                    self.assertEqual([r["Identifier"] for r in records], order)
+                    self.assertEqual([r["VECS tier"] for r in records if r["Identifier"] != ids[2]], ["—", "—"])
+
+    def test_legacy_serial_article_codes_round_trip_as_complete_identifiers(self):
+        from urllib.parse import quote
+        for doi in ("10.1234/1234-567X(2006)20[131:abcd]2.0.CO;2",
+                    "10.1234/1234-5678(2004)18<673:abcd>2.0.co;2"):
+            with self.subTest(doi=doi):
+                entries = [doi, "https://doi.org/" + quote(doi, safe="/"),
+                           "https://dx.doi.org/" + quote(doi, safe="")]
+                with patch.object(client, "urlopen", return_value=io.BytesIO(b'{"results":[]}')) as post:
+                    client.check_references(entries)
+                self.assertEqual(json.loads(post.call_args.args[0].data)["ids"], [doi] * len(entries))
+
+    def test_incomplete_or_annotated_serial_article_codes_never_post(self):
+        from urllib.parse import quote
+        code = "10.1234/1234-5678(2004)18<673:abcd>2.0.co;2"
+        for text in (code + " extra", code + "suffix", code + "?x=marker", code + "#marker",
+                     code + ";PMID:123", code[:-1], code.replace(">", "]"),
+                     code.replace("abcd", "abc d"), code.replace("673:", ""),
+                     code.replace("<", "["), "10.1234/study[12:note]2.0.co;2"):
+            for value in (text, "https://doi.org/" + quote(text, safe="/")):
+                with self.subTest(value=value), patch.object(client, "urlopen") as post:
+                    with self.assertRaises(ValueError):
+                        client.assess(["123", value])
+                    post.assert_not_called()
