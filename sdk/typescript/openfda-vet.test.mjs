@@ -87,3 +87,42 @@ test("empty species never broadens the query", async (t) => {
   }
   assert.equal(request.mock.callCount(), 0);
 });
+
+test("count buckets have one string key and allow a reported blank term", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json({results: [{term: "", count: 2}]}));
+  assert.equal((await api.count("animal.species"))[0].count, 2);
+  for (const bucket of [{term: null}, {term: {}}, {term: "Dog", time: "20260101"}]) {
+    request.mock.mockImplementation(async () => Response.json({results: [{...bucket, count: 1}]}));
+    await assert.rejects(api.count("animal.species"), OpenFDAVetError);
+  }
+});
+
+test("rejects inconsistent search pages", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(page));
+  const event = page.results[0];
+  for (const [results, total, offset, skip] of [
+    [[], 4, 0, 0], [[null], 1, 0, 0], [[[]], 1, 0, 0],
+    [[event], 4, 0, 2], [[event], 2, 2, 2], [[event, event], 2, 0, 0],
+  ]) {
+    request.mock.mockImplementation(async () => Response.json({meta: {results: {total, skip: offset}}, results}));
+    await assert.rejects(api.search({skip, limit: 1}), OpenFDAVetError);
+  }
+});
+
+test("pagination cannot silently truncate after a short page", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(page));
+  for (const total of [0, 3]) {
+    const responses = [page, {meta: {results: {total}}, results: []}];
+    request.mock.mockImplementation(async () => Response.json(responses.shift()));
+    const pages = api.paginate({pageSize: 2, delayMs: 0});
+    assert.deepEqual((await pages.next()).value, page.results);
+    await assert.rejects(pages.next(), OpenFDAVetError);
+  }
+});
+
+test("invalid search windows fail before transport", async (t) => {
+  const request = t.mock.method(globalThis, "fetch", async () => Response.json(page));
+  for (const params of [{limit: 0}, {skip: -1}, {skip: 1.5}, {limit: false}])
+    await assert.rejects(api.search(params), OpenFDAVetError);
+  assert.equal(request.mock.callCount(), 0);
+});

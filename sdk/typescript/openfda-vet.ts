@@ -205,13 +205,21 @@ export class OpenFDAVet {
       throw new OpenFDAVetError("Invalid openFDA response.");
     if (queryParams.count) {
       if (data.results.some((row: CountResult) =>
-        !row || (row.term === undefined && typeof row.time !== "string") ||
+        !row || typeof row !== "object" || ("term" in row) === ("time" in row) ||
+        typeof ("term" in row ? row.term : row.time) !== "string" ||
         !Number.isSafeInteger(row.count) || row.count < 0))
         throw new OpenFDAVetError("Invalid openFDA count response.");
     } else {
       const total = data.meta?.results?.total;
-      if (!Number.isSafeInteger(total) || total < data.results.length)
-        throw new OpenFDAVetError("Invalid openFDA total.");
+      const skip = Number(queryParams.skip ?? 0);
+      const size = data.results.length;
+      const offset = data.meta?.results?.skip;
+      if (!Number.isSafeInteger(total) || total < 0 ||
+          (offset !== undefined && offset !== skip) ||
+          size > Number(queryParams.limit) ||
+          (size === 0 ? skip < total : skip + size > total) ||
+          data.results.some((row: unknown) => !row || typeof row !== "object" || Array.isArray(row)))
+        throw new OpenFDAVetError("Inconsistent openFDA search page.");
     }
     return data as SearchResponse;
   }
@@ -228,15 +236,11 @@ export class OpenFDAVet {
     const query = this.buildSearchQuery(params);
     if (query) queryParams.search = query;
 
-    queryParams.limit = String(
-      Math.min(params.limit ?? 10, OpenFDAVet.MAX_LIMIT)
-    );
-
-    if (params.skip) {
-      if (params.skip > OpenFDAVet.MAX_SKIP)
-        throw new OpenFDAVetError(`skip cannot exceed ${OpenFDAVet.MAX_SKIP}`);
-      queryParams.skip = String(params.skip);
-    }
+    const { limit = 10, skip = 0 } = params;
+    if (!Number.isInteger(limit) || limit < 1 || !Number.isInteger(skip) || skip < 0 || skip > OpenFDAVet.MAX_SKIP)
+      throw new OpenFDAVetError("Invalid search limit or offset.");
+    queryParams.limit = String(Math.min(limit, OpenFDAVet.MAX_LIMIT));
+    if (skip) queryParams.skip = String(skip);
 
     if (params.sort) queryParams.sort = params.sort;
 
@@ -307,7 +311,10 @@ export class OpenFDAVet {
       const data = await this.search({ ...params, limit: currentLimit, skip });
       const results = data.results;
 
-      if (!results.length) break;
+      if (!results.length) {
+        if (fetched) throw new OpenFDAVetError("openFDA results ended before the reported total.");
+        break;
+      }
 
       yield results;
       fetched += results.length;

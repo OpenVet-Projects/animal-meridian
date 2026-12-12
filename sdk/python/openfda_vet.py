@@ -193,7 +193,8 @@ class OpenFDAVet:
             raise OpenFDAVetError("Invalid openFDA response.")
         if "count" in params:
             for row in data["results"]:
-                if (not isinstance(row, dict) or not ("term" in row or isinstance(row.get("time"), str))
+                if (not isinstance(row, dict) or ("term" in row) == ("time" in row)
+                        or not isinstance(row.get("term", row.get("time")), str)
                         or type(row.get("count")) is not int or row["count"] < 0):
                     raise OpenFDAVetError("Invalid openFDA count response.")
         else:
@@ -201,8 +202,14 @@ class OpenFDAVet:
                 total = data["meta"]["results"]["total"]
             except (TypeError, KeyError):
                 raise OpenFDAVetError("Missing openFDA total.") from None
-            if type(total) is not int or total < len(data["results"]):
-                raise OpenFDAVetError("Invalid openFDA total.")
+            rows = data["results"]
+            skip = params.get("skip", 0)
+            offset = data["meta"]["results"].get("skip", skip)
+            if (type(total) is not int or total < 0 or type(offset) is not int or offset != skip
+                    or len(rows) > params.get("limit", self.MAX_LIMIT)
+                    or (not rows and skip < total) or (rows and skip + len(rows) > total)
+                    or any(not isinstance(row, dict) for row in rows)):
+                raise OpenFDAVetError("Inconsistent openFDA search page.")
         return data
 
     def search(
@@ -249,11 +256,11 @@ class OpenFDAVet:
         if query:
             params["search"] = query
 
+        if type(limit) is not int or limit < 1 or type(skip) is not int or not 0 <= skip <= self.MAX_SKIP:
+            raise OpenFDAVetError("Invalid search limit or offset.")
         params["limit"] = min(limit, self.MAX_LIMIT)
 
         if skip > 0:
-            if skip > self.MAX_SKIP:
-                raise OpenFDAVetError(f"skip cannot exceed {self.MAX_SKIP}")
             params["skip"] = skip
 
         if sort:
@@ -360,8 +367,10 @@ class OpenFDAVet:
                 raw_query=raw_query, limit=current_limit, skip=skip,
             )
 
-            results = data.get("results", [])
+            results = data["results"]
             if not results:
+                if fetched:
+                    raise OpenFDAVetError("openFDA results ended before the reported total.")
                 break
 
             yield results

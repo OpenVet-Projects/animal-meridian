@@ -72,7 +72,7 @@ for await (const page of client.paginate({ species: "Dog", reaction: "Seizure" }
 
 The drug filter searches both product brands and active ingredients. Top drug counts group by active ingredient because the brand may be masked. Species filters use the API’s capitalization, including both title and sentence case for multiword labels. A supplied blank species filter is rejected to avoid broadening the search. Species and report date aggregate directly. A single date bound leaves the other end open. Invalid or reversed dates fail before a request.
 
-Only an explicit no-match response or a valid zero count means no matching reports. When a request fails, report that results are unavailable. A count of reports cannot establish incidence or causation.
+Only an explicit no-match response or a valid zero count means no matching reports. If a page contradicts its reported total, omits expected results or repeats an earlier offset, the SDK raises an error. Treat any rows already received as incomplete. When a request fails, report that results are unavailable. A count of reports cannot establish incidence or causation.
 
 [Veterinary event field definitions](https://open.fda.gov/fields/animalandveterinaryevent_reference.pdf)
 

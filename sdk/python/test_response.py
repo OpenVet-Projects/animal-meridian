@@ -86,3 +86,41 @@ class ResponseTests(unittest.TestCase):
             with self.assertRaises(OpenFDAVetError):
                 self.client.top_drugs(species)
         self.session.get.assert_not_called()
+
+    def test_requires_one_string_bucket_key(self):
+        self.reply.status_code = 200
+        for bucket in [{"term": None}, {"term": {}}, {"term": "Dog", "time": "20260101"}]:
+            self.reply.json.return_value = {"results": [{**bucket, "count": 1}]}
+            with self.assertRaises(OpenFDAVetError):
+                self.client.count("animal.species")
+        self.reply.json.return_value = {"results": [{"term": "", "count": 2}]}
+        self.assertEqual(self.client.count("animal.species")[0]["count"], 2)
+
+    def test_rejects_inconsistent_search_pages(self):
+        self.reply.status_code = 200
+        event = {"unique_aer_id_number": "a"}
+        for rows, total, offset, skip in [
+            ([], 4, 0, 0), ([None], 1, 0, 0), ([[]], 1, 0, 0),
+            ([event], 4, 0, 2), ([event], 2, 2, 2), ([event, event], 2, 0, 0),
+        ]:
+            self.reply.json.return_value = {
+                "meta": {"results": {"total": total, "skip": offset}}, "results": rows,
+            }
+            with self.subTest(rows=rows, skip=skip), self.assertRaises(OpenFDAVetError):
+                self.client.search(skip=skip, limit=1)
+
+    def test_pagination_cannot_silently_truncate_after_a_short_page(self):
+        self.reply.status_code = 200
+        first = {"meta": {"results": {"total": 3}}, "results": [{"unique_aer_id_number": "a"}]}
+        for total in [0, 3]:
+            self.reply.json.side_effect = [first, {"meta": {"results": {"total": total}}, "results": []}]
+            pages = self.client.paginate(page_size=2, delay=0)
+            self.assertEqual(next(pages), first["results"])
+            with self.assertRaises(OpenFDAVetError):
+                next(pages)
+
+    def test_invalid_search_windows_fail_before_transport(self):
+        for kwargs in [{"limit": 0}, {"skip": -1}, {"skip": 1.5}, {"limit": False}]:
+            with self.assertRaises(OpenFDAVetError):
+                self.client.search(**kwargs)
+        self.session.get.assert_not_called()
