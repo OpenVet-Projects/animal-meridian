@@ -87,6 +87,16 @@ class SafetyDemo(unittest.TestCase):
                     self.lookup(animal, substance)
                     self.assertIn("Seek emergency veterinary care immediately", self.result.inner_text())
 
+    def test_print_table_has_a_repeating_header_for_every_species(self):
+        self.page.emulate_media(media="print")
+        header = self.page.locator("table thead")
+        self.assertEqual(header.count(), 1)
+        self.assertEqual(header.evaluate("el => getComputedStyle(el).display"), "table-header-group")
+        species = self.page.locator('#species option[value]:not([value=""])').all_text_contents()
+        self.assertEqual(header.locator('th[scope="col"]').all_text_contents(), ["Substance", *species])
+        self.assertEqual(self.page.locator("table tbody tr").count(),
+                         self.page.locator("#substances option").count())
+
     def test_warnings_are_visible_before_lookup_and_on_print(self):
         table = self.page.locator("table")
         for width in (390, 1280):

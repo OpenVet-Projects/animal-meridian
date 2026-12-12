@@ -22,7 +22,9 @@ def render(matrix, demo):
             or len(set(choices)) != len(choices) or len(rows) != len(choices) + 2
             or rows[0] != ["Substance", *species] or [r[0] for r in rows[2:]] != choices):
         raise ValueError("The warning matrix must cover every species and preset once, in order")
-    lines = ["<tr>" + "".join(f'<th scope="col">{html.escape(s)}</th>' for s in rows[0]) + "</tr>"]
+    # A table header group lets print engines repeat the species on later pages.
+    columns = "".join(f'<th scope="col">{html.escape(s)}</th>' for s in rows[0])
+    lines = [f"<thead><tr>{columns}</tr></thead>", "<tbody>"]
     for name, *cells in rows[2:]:
         if len(cells) != len(species):
             raise ValueError(f"Missing or extra species for {name}")
@@ -34,6 +36,7 @@ def render(matrix, demo):
             warning = f'<span class="detail">{html.escape(detail)}</span>' if detail else ""
             lines.append(f'<td data-level="{level}">{level}{warning}</td>')
         lines.append("</tr>")
+    lines.append("</tbody>")
     table = "\n      ".join(lines)
     return demo.split(START)[0] + START + "\n      " + table + "\n      " + END + demo.split(END)[1]
 
