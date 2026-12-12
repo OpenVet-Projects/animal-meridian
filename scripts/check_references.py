@@ -46,8 +46,8 @@ def _group_rows(rows):
     """Connect confirmed aliases transitively, even if a bridging row arrives last."""
     groups = []
     for row in rows:
-        if row["error"]:
-            continue
+        # A failed duplicate or linked alias can veto a stale positive result.
+        # Keep the original error on its own row for reporting.
         keys = row.pop("_aliases")
         members = [row]
         for group in groups[:]:
@@ -66,7 +66,7 @@ def _reconcile(keys, members):
                    for pattern in (r"[0-9]+", r"pmc[0-9]+", r"10\..+"))
     if conflict:
         for row in members:
-            row["error"] = "Conflicting source identifiers. Check the original record."
+            row["error"] = row["error"] or "Conflicting source identifiers. Check the original record."
             row["eligible"] = False
             row["eligibility_reason"] = row["error"]
             row["tier"] = row["clinical_use_tier"] = None
@@ -164,10 +164,14 @@ def summarize(identifiers, payload):
                 raise ValueError("VetEvidence returned an invalid source identifier.")
             aliases.add(value.lower())
         tier = TIERS.get(str(row.get("effective_tier")))
-        eligible = bool(not error and row.get("eligible", True) is True and tier and
+        eligible = bool(not error and row.get("eligible") is True and tier and
                         verification in ("verified", "preprint") and source)
-        reason = None if eligible else (error or row.get("eligibility_reason") or
-                                       f"No usable tier ({verification or 'unknown status'})")
+        reason = None
+        if not eligible:
+            reason = error or row.get("eligibility_reason")
+            if not reason and verification in ("verified", "preprint") and row.get("eligible") is not True:
+                reason = "VetEvidence has not confirmed eligibility for this source."
+            reason = reason or f"No usable tier ({verification or 'unknown status'})"
         results.append({
             "identifier": identifier,
             "tier": tier if eligible else None,

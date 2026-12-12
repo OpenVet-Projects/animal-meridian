@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import vetclaw_hermes as hermes
 import sync_safety_warnings as warning_sync
 
-HELD = ("fluid-therapy", "nsaid-safety", "withdrawal-times", "farad-withdrawal")
+HELD = ("fluid-therapy", "nsaid-safety", "withdrawal-times", "farad-withdrawal", "lethal-variance-detection")
 NSAID = r"meloxicam|carprofen|robenacoxib|deracoxib|firocoxib|phenylbutazone|flunixin|NSAIDs?"
 REGIMEN = r"\d\s*(?:m(?:c?g|L)|mEq)\b|\b(?:BID|TID|SID|QID|q\d+h)\b"
 WITHDRAWAL = r"\d\s*(?:days?|hrs?|hours?|weeks?|[x×])\b"

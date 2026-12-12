@@ -39,11 +39,8 @@ Identify drugs and substances where the safety profile varies so dramatically ac
 - **Action:** Flag any mention of 5-FU in a veterinary context as extremely dangerous.
 
 ### Xylazine
-- **Horses:** Standard sedation at 0.5-1.0 mg/kg IV
-- **Dogs:** 1-2 mg/kg IV/IM (profound sedation; pronounced emetic effect; often reduced or combined with an opioid)
-- **Cats:** 1-2 mg/kg IM (emetic use at lower doses; sedation at higher)
-- **Cattle:** Most sensitive, ~0.05-0.1 mg/kg IV
-- **Action:** Verify species before any xylazine dosing. Dose ranges differ by 10-20x across species.
+- Verify the species and flag the risk of using instructions intended for another species. Comparison doses are withheld pending veterinary review.
+- Refer the case to the veterinarian. For a suspected exposure, contact a veterinarian or animal poison control immediately.
 
 ### Lily Plants (Lilium and Hemerocallis)
 - **Cats:** ALL parts are nephrotoxic. Even pollen or vase water can cause fatal acute kidney injury.

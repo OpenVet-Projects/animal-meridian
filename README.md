@@ -27,7 +27,7 @@ python3 scripts/check_references.py 27678080 29214723
 python3 scripts/check_references.py < references.txt > assessments.tsv
 ```
 
-Use one bare identifier per line in the file. The table includes each source’s VECS tier, verification status, species note, and a link to its assessment. A failed lookup stays in its original row. If any citation fails or receives no result, the command exits with status 1. A dash marks a missing value.
+Use one bare identifier per line in the file. The table includes each source’s VECS tier, verification status, species note, and a link to its assessment. A failed lookup stays in its original row. If any citation fails or receives no result, the command exits with status 1. A dash marks a missing value. The reference checker and Hermes show a tier only when VetEvidence explicitly confirms eligibility. Older responses without that decision leave the tier blank. A failed or conflicting lookup also withholds the grade for matching identifiers.
 
 ## Explore a workflow
 
