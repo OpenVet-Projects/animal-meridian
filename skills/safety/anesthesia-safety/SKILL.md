@@ -17,6 +17,12 @@ Anesthetic safety depends on species physiology, breed-specific sensitivities, p
 - User plans monitoring protocol for given patient
 - Keywords: anesthesia, ASA, preoperative, brachycephalic, sighthound, SpO2, ETCO2, ECG, hypotension, recovery
 
+## Case review workflow
+
+1. Identify the species, breed, procedure and phase of care. In an emergency, contact the treating veterinary team immediately.
+2. Summarize the available history, assessments and monitoring observations. Mark missing information explicitly.
+3. List unresolved questions for the anesthetist. Keep fluid calculations on hold pending veterinary review.
+
 ## ASA Physical Status Classification
 
 **ASA I: Normal, healthy patient**

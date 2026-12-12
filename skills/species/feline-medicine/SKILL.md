@@ -18,6 +18,12 @@ Feline-specific clinical medicine addressing the unique metabolic vulnerabilitie
 - User questions stress hyperglycemia versus true diabetes
 - Keywords: cat, feline, kitten, FeLV, FIV, CKD, hyperthyroid, FLUTD, diabetes, stress, glucuronidation, UDP-GT, hiding behavior, obligate carnivore
 
+## Case review workflow
+
+1. Confirm the species and life stage. Record the question, observations and timing.
+2. When discussing a laboratory result, include its units and the reporting laboratory's reference range. Identify any missing context.
+3. Summarize what the record supports and what the veterinarian still needs to verify. Preserve the NSAID warning and withhold regimens pending veterinary review.
+
 ## Clinical Reference Values (Adult)
 
 | Parameter | Normal Range |

@@ -17,6 +17,12 @@ OBO (Open Biomedical Ontologies) Foundry is a collaborative effort to develop st
 - User enables cross-species disease reasoning (canine cancer → human cancer translational mapping)
 - Keywords: OBO Foundry, ontology, VBO, UBERON, HP/MP, ChEBI, NCBITaxon, semantic reasoning, SPARQL
 
+## Term mapping workflow
+
+1. Identify the concept, the species and the original wording. Select an ontology that covers that concept.
+2. Compare the candidate term's definition, synonyms and parent classes with the intended meaning.
+3. Record the identifier, label, ontology version and source link. Flag partial or missing matches for review.
+
 ## Key Veterinary Ontologies
 
 **Vertebrate Breed Ontology (VBO):**

@@ -124,3 +124,53 @@ class ResponseTests(unittest.TestCase):
             with self.assertRaises(OpenFDAVetError):
                 self.client.search(**kwargs)
         self.session.get.assert_not_called()
+
+    def test_blank_filters_cannot_turn_into_an_unfiltered_request(self):
+        self.reply.status_code = 200
+        self.reply.json.return_value = {"results": []}
+        for name in ("drug", "breed", "reaction", "raw_query"):
+            for value in ("", "  "):
+                with self.subTest(name=name, value=value), self.assertRaises(OpenFDAVetError):
+                    self.client.count("animal.species", **{name: value})
+        self.session.get.assert_not_called()
+
+    def test_required_species_cannot_be_omitted_by_helpers(self):
+        self.reply.status_code = 200
+        self.reply.json.return_value = {"results": []}
+        for method in (self.client.top_drugs, self.client.top_breeds, self.client.top_reactions):
+            with self.subTest(method=method.__name__), self.assertRaises(OpenFDAVetError):
+                method(None)
+        self.session.get.assert_not_called()
+
+    def test_total_change_fails_before_yielding_a_mixed_page(self):
+        self.reply.status_code = 200
+        for total in (2, 4):
+            self.reply.json.side_effect = [
+                {"meta": {"results": {"total": 3}}, "results": [{"unique_aer_id_number": "first"}]},
+                {"meta": {"results": {"total": total}}, "results": [{"unique_aer_id_number": "second"}]},
+            ]
+            pages = self.client.paginate(page_size=1, delay=0)
+            self.assertEqual(next(pages)[0]["unique_aer_id_number"], "first")
+            with self.subTest(total=total), self.assertRaises(OpenFDAVetError):
+                next(pages)
+
+    def test_contradictory_no_match_response_fails(self):
+        self.reply.status_code = 404
+        for extra in ({"results": [{"unique_aer_id_number": "a"}]}, {"meta": {"results": {"total": 1}}}):
+            self.reply.json.return_value = {
+                "error": {"code": "NOT_FOUND", "message": "No matches found!"}, **extra,
+            }
+            with self.subTest(extra=extra), self.assertRaises(OpenFDAVetError):
+                self.client.get_total()
+
+    def test_consuming_a_page_cannot_rewind_the_offset(self):
+        self.reply.status_code = 200
+        self.reply.json.side_effect = [
+            {"meta": {"results": {"total": 2}}, "results": [{"unique_aer_id_number": key}]}
+            for key in ("first", "second")
+        ]
+        pages = self.client.paginate(page_size=1, delay=0)
+        self.assertEqual(next(pages).pop()["unique_aer_id_number"], "first")
+        self.assertEqual(next(pages)[0]["unique_aer_id_number"], "second")
+        self.assertEqual(self.session.get.call_args.kwargs["params"].get("skip", 0), 1)
+        self.assertEqual(list(pages), [])

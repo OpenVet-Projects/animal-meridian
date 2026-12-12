@@ -44,10 +44,13 @@ def validate(identifiers):
 
 
 def assess(identifiers):
-    request = Request(ENDPOINT, data=json.dumps({"ids": validate(identifiers)}).encode(),
+    ids = validate(identifiers)
+    request = Request(ENDPOINT, data=json.dumps({"ids": ids}).encode(),
                       headers={"Content-Type": "application/json", "Accept": "application/json",
                                "User-Agent": "AnimalMeridian-reference-checker/1.0"})
-    with urlopen(request, timeout=120) as response:
+    # VetEvidence checks sources sequentially and reconciles aliases across the
+    # whole list. Match the published-record check's six-minute batch timeout.
+    with urlopen(request, timeout=360 if len(ids) > 1 else 120) as response:
         return json.load(response)
 
 

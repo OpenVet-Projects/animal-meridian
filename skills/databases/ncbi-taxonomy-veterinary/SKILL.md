@@ -17,6 +17,12 @@ NCBI (National Center for Biotechnology Information) Taxonomy is a comprehensive
 - User links veterinary data to genomic research databases
 - Keywords: NCBI, taxonomy, TaxID, binomial name, species classification, Entrez, GenBank, RefSeq, SRA
 
+## Species lookup workflow
+
+1. Record the name as supplied and check for synonyms in NCBI Taxonomy.
+2. Compare the scientific name, rank and lineage of each candidate with the species in the question. Ask for clarification if several candidates fit.
+3. Return the matching TaxID and a link to its record. Keep unresolved names separate from confirmed matches.
+
 ## Key Veterinary Species TaxIDs
 
 | Common Name | Binomial Name | TaxID | Notes |
