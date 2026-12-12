@@ -19,7 +19,7 @@ events = client.search(species="Dog", drug="Carprofen", limit=10)
 # Count top reactions for a drug
 reactions = client.top_reactions("Dog", drug="Ivermectin")
 
-# Count top drugs by species
+# Count reported active ingredients by species
 drugs = client.top_drugs("Cat")
 
 # Paginate through all results
@@ -43,7 +43,7 @@ const events = await client.search({ species: "Dog", drug: "Carprofen", limit: 1
 // Count top reactions for a drug
 const reactions = await client.topReactions("Dog", "Ivermectin");
 
-// Count top drugs by species
+// Count reported active ingredients by species
 const drugs = await client.topDrugs("Cat");
 
 // Paginate through all results
@@ -68,13 +68,22 @@ for await (const page of client.paginate({ species: "Dog", reaction: "Seizure" }
 | Max skip (pagination) | 25,000 |
 | Data updated | Quarterly |
 
+### Interpreting results
+
+The drug filter searches both product brands and active ingredients. Top drug counts group by active ingredient because the brand may be masked. Species filters use the API’s capitalization, including both title and sentence case for multiword labels. A supplied blank species filter is rejected to avoid broadening the search. Species and report date aggregate directly. A single date bound leaves the other end open. Invalid or reversed dates fail before a request.
+
+Only an explicit no-match response or a valid zero count means no matching reports. If a page contradicts its reported total, omits expected results or repeats an earlier offset, the SDK raises an error. Treat any rows already received as incomplete. When a request fails, report that results are unavailable. A count of reports cannot establish incidence or causation.
+
+[Veterinary event field definitions](https://open.fda.gov/fields/animalandveterinaryevent_reference.pdf)
+
 ### Common Fields
 
 | Field | Description |
 | --- | --- |
-| `animal.species` | Species (DOG, CAT, HORSE, CATTLE, etc.) |
+| `animal.species` | Species (Dog, Cat, Horse, Cattle, etc.) |
 | `animal.breed.breed_component` | Breed name |
-| `drug.name` | Drug product name |
+| `drug.brand_name` | Reported product brand |
+| `drug.active_ingredients.name` | Reported active ingredient |
 | `reaction.veddra_term_name` | Adverse reaction (VeDDRA standardized) |
 | `original_receive_date` | Date FDA received the report |
 

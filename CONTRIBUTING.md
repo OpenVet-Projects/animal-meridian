@@ -27,6 +27,8 @@ The SKILL.md file must include:
 3. Species-awareness (skills must account for species differences)
 4. Source references (cite textbooks, guidelines, or databases)
 
+Use a unique kebab-case name that matches the skill folder. The dependency-free validator supports a limited YAML format for the [skill schema](schema/skill.schema.json). Write one field per line. Use one-line strings for text and simple string lists for `species` and `sources`. Quote strings containing a colon followed by a space. For lists containing commas within an item, use JSON array syntax or one indented `- ` item per line. Run `python3 scripts/validate_skills.py` before regenerating the catalog.
+
 ## Quality Standards
 
 - **Accuracy over speed.** Every clinical claim must be supportable by a citable veterinary reference.
@@ -62,7 +64,7 @@ Clinicians can contribute a fictional question and observable criteria for a goo
 
 ## Publish a review record
 
-A review can cover individual claims. Record which values, species, and jurisdictions were examined and link the underlying sources. Set `review_record` in the skill header to the repository-relative path of that report. Include `reviewer` and an ISO `last_reviewed` date when the review identifies them. These fields appear in the generated catalog.
+A review can cover individual claims. Name each examined skill using its exact identifier in the report. Record which values, species, and jurisdictions were examined and link the underlying sources. Set `review_record` in the skill header to the repository-relative path of that Markdown report. Include `reviewer` and an ISO `last_reviewed` date when the review identifies them. These fields appear in the generated catalog. The validator checks references and format. Clinical review remains a separate step.
 
 ## Contribute a field note
 

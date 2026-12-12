@@ -193,11 +193,103 @@ class ReferenceChecker(unittest.TestCase):
 
     def test_indexing_alone_does_not_establish_a_mixed_population(self):
         evidence = ["PubMed indexing: Cats", "PubMed indexing: Dogs", "PubMed indexing: Humans"]
-        for population in ("mixed", "undetermined"):
-            source = {"pmid": "123", "population": population, "species_evidence": evidence}
+        for population in ("mixed", "undetermined", "animal", "human", None):
+            source = {"pmid": "123", "species_evidence": evidence}
+            if population:
+                source["population"] = population
             row = {"id": "123", "source": source, "eligible": True, "verifiability": "verified",
                    "effective_tier": "C", "clinical_use_tier": "C"}
             result = client.summarize(["123"], {"results": [row]})["results"][0]
             self.assertEqual(result["species_applicability"], "Mixed human and animal indexing")
+            self.assertEqual(result["population"], "undetermined")
             self.assertIsNone(result["clinical_use_tier"])
             self.assertEqual(result["tier"], "III")
+
+    def test_conflicting_species_do_not_select_a_patient_by_row_order(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/hermes"))
+        import vetclaw_hermes as hermes
+        source = {"pmid": "111", "doi": "10.1000/test", "population": "animal"}
+        for population in ("animal", None):
+            items = [{"id": source[k], "eligible": True, "effective_tier": "C", "clinical_use_tier": "C",
+                      "verifiability": "verified", "source": dict(source, species=sp,
+                            species_evidence=["PubMed indexing: " + term])}
+                     for k, sp, term in (("pmid", "canine", "Dogs"), ("doi", "feline", "Cats"))]
+            if not population:
+                items[0]["source"].pop("population")
+            for rows in (items, items[::-1]):
+                ids = [r["id"] for r in rows]
+                with self.subTest(ids=ids, population=population):
+                    with patch.object(client, "assess", return_value={"results": rows}):
+                        result = hermes.dispatch("check_veterinary_references", {"identifiers": ids})
+                    for row in result["results"]:
+                        self.assertEqual(row["tier"], "III")
+                        self.assertEqual(row["population"], "undetermined")
+                        self.assertEqual(row["species_applicability"], "Species unclear")
+                        self.assertIsNone(row["clinical_use_tier"])
+                    out = io.StringIO()
+                    client.report(result, out, io.StringIO())
+                    tsv = list(csv.DictReader(io.StringIO(out.getvalue()), delimiter="\t"))
+                    self.assertEqual([r["Species applicability"] for r in tsv], ["Species unclear"] * 2)
+                    self.assertEqual([r["Clinical-use tier"] for r in tsv], ["—", "—"])
+
+    def test_alias_species_use_the_same_signal_fallback_as_the_display(self):
+        source = {"pmid": "111", "doi": "10.1000/test", "population": "animal"}
+        base = {"eligible": True, "effective_tier": "C", "clinical_use_tier": "C",
+                "verifiability": "verified"}
+        for first_explicit in (False, True):
+            for label, term in (("canine", "Dogs"), ("canine. No target patient species was supplied.", "Dogs"),
+                                ("feline", "Cats"), (None, "Cats")):
+                rows = [dict(base, id=source[key],
+                             source=dict(source, species_evidence=["PubMed indexing: " + mesh]),
+                             dimension_signals=[{"name": "Species applicability", "detail": detail}])
+                        for key, detail, mesh in (("pmid", "canine", "Dogs"), ("doi", label, term))]
+                if first_explicit:
+                    rows[0]["source"]["species"] = "canine"
+                for order in (rows, rows[::-1]):
+                    ids = [row["id"] for row in order]
+                    with self.subTest(ids=ids, explicit=first_explicit, label=label):
+                        result = client.summarize(ids, {"results": order})
+                        agree = term == "Dogs"
+                        for row in result["results"]:
+                            self.assertEqual(row["tier"], "III")
+                            self.assertEqual(row["clinical_use_tier"], "III" if agree else None)
+                            self.assertEqual(row["population"], "animal" if agree else "undetermined")
+                            self.assertEqual(row["species_applicability"],
+                                             f"Indexed species: {label}" if agree else "Species unclear")
+
+    def test_only_public_identifiers_reach_transport(self):
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "integrations/hermes"))
+        import vetclaw_hermes as hermes
+        for value in ("10.1000/submitted?tracking=PRIVATE_MARKER", "10.1000/test#PRIVATE_MARKER",
+                      "10.1000/test%3Ftracking%3DPRIVATE_MARKER", "10.1000/test%2520PRIVATE_MARKER",
+                      "10.1000/a%0Atext", "12345678912345", "PMC12345678912345", "PMC1/extra",
+                      "https://doi.org/10.1000/test?tracking=PRIVATE_MARKER",
+                      "https://pubmed.ncbi.nlm.nih.gov/111/#extra", "https://other.invalid/123"):
+            with self.subTest(value=value), patch.object(
+                    client, "urlopen", return_value=io.BytesIO(b'{"results":[]}')) as post:
+                ids = ["111", value]
+                result = hermes.dispatch("check_veterinary_references", {"identifiers": ids})
+                post.assert_not_called()
+                self.assertIn("error", result)
+                self.assertNotIn("PRIVATE_MARKER", result["error"])
+                with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                    client.main(ids)
+                with self.assertRaises(ValueError):
+                    client.assess(ids)
+                post.assert_not_called()
+
+    def test_canonical_links_are_normalized_before_posting(self):
+        entries = ["https://doi.org/10.1234/a+b_(test);x:y.z-2", "https://pubmed.ncbi.nlm.nih.gov/111/",
+                   "https://www.ncbi.nlm.nih.gov/pubmed/222", "https://pmc.ncbi.nlm.nih.gov/articles/PMC333/",
+                   "10.1234/PMC98765", "https://dx.doi.org/10.1234/a%2Bb"]
+        expected = ["10.1234/a+b_(test);x:y.z-2", "111", "222", "PMC333", "10.1234/PMC98765", "10.1234/a+b"]
+        with patch.object(client, "urlopen", return_value=io.BytesIO(b'{"results":[]}')) as post:
+            rows = client.check_references(entries)["results"]
+        self.assertEqual(json.loads(post.call_args.args[0].data)["ids"], expected)
+        self.assertEqual([r["identifier"] for r in rows], expected)
+
+    def test_cli_does_not_echo_raw_transport_exception(self):
+        err = io.StringIO()
+        with patch.object(client, "urlopen", side_effect=OSError("PRIVATE_MARKER")), redirect_stderr(err):
+            self.assertEqual(client.main(["111"]), 1)
+        self.assertNotIn("PRIVATE_MARKER", err.getvalue())

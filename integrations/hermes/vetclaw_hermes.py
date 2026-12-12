@@ -208,8 +208,8 @@ def _tool_search_veterinary_adverse_events(species=None, drug=None, reaction=Non
         return client.search(species=species, drug=drug, reaction=reaction, breed=breed, limit=limit)
     except ImportError:
         return {"error": "openFDA SDK needs `pip install requests` (see sdk/python)."}
-    except Exception as exc:  # network / API errors surfaced to the agent
-        return {"error": f"openFDA request failed: {exc}"}
+    except Exception:
+        return {"error": "openFDA request failed. Report counts are unavailable."}
 
 
 def _tool_top_adverse_reactions(species, drug=None):
@@ -218,15 +218,15 @@ def _tool_top_adverse_reactions(species, drug=None):
         return client.top_reactions(species, drug=drug)
     except ImportError:
         return {"error": "openFDA SDK needs `pip install requests` (see sdk/python)."}
-    except Exception as exc:
-        return {"error": f"openFDA request failed: {exc}"}
+    except Exception:
+        return {"error": "openFDA request failed. Report counts are unavailable."}
 
 
 def _tool_check_references(identifiers):
     try:
         return check_references(identifiers)
-    except (ValueError, OSError, HTTPException) as exc:
-        return {"error": f"VetEvidence lookup failed: {exc}"}
+    except (ValueError, OSError, HTTPException):
+        return {"error": "VetEvidence lookup failed. Check the identifiers or retry later."}
 
 
 DISPATCH = {

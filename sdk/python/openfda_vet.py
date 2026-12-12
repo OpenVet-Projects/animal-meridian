@@ -47,7 +47,9 @@ Get API Key:   https://open.fda.gov/apis/authentication/
 
 from __future__ import annotations
 
+import re
 import time
+from datetime import datetime
 from typing import Any, Generator, Optional
 
 try:
@@ -114,26 +116,40 @@ class OpenFDAVet:
 
         if raw_query:
             parts.append(raw_query)
-        if species:
-            parts.append(f'animal.species:"{species.upper()}"')
+        if species is not None:
+            # The FDA keyword field contains both title and sentence case.
+            label = " ".join(species.split())
+            if not label:
+                raise OpenFDAVetError("Provide a species label.")
+            title, sentence = label.title(), label.capitalize()
+            clause = f'animal.species:"{title}"'
+            if title != sentence:
+                clause = f'({clause} OR animal.species:"{sentence}")'
+            parts.append(clause)
         if breed:
             parts.append(f'animal.breed.breed_component:"{breed}"')
         if drug:
-            parts.append(f'drug.name:"{drug.upper()}"')
+            name = drug.upper()
+            parts.append(f'(drug.brand_name:"{name}" OR drug.active_ingredients.name:"{name}")')
         if reaction:
             parts.append(f'reaction.veddra_term_name:"{reaction}"')
-        if date_from and date_to:
-            parts.append(
-                f"original_receive_date:[{date_from.replace('-', '')} TO {date_to.replace('-', '')}]"
-            )
-        elif date_from:
-            parts.append(
-                f"original_receive_date:[{date_from.replace('-', '')} TO 20991231]"
-            )
-        elif date_to:
-            parts.append(
-                f"original_receive_date:[20040101 TO {date_to.replace('-', '')}]"
-            )
+        if date_from is not None or date_to is not None:
+            def boundary(value):
+                if value is None:
+                    return "*"
+                if not re.fullmatch(r"\d{4}(?:-\d{2}-\d{2}|\d{4})", value):
+                    raise OpenFDAVetError("Use YYYY-MM-DD or YYYYMMDD dates.")
+                compact = value.replace("-", "")
+                try:
+                    datetime.strptime(compact, "%Y%m%d")
+                except ValueError:
+                    raise OpenFDAVetError("Invalid calendar date.") from None
+                return compact
+
+            start, end = boundary(date_from), boundary(date_to)
+            if end != "*" and start > end:
+                raise OpenFDAVetError("Start date must not follow end date.")
+            parts.append(f"original_receive_date:[{start} TO {end}]")
 
         # Join with a spaced " AND ". The HTTP layer (requests) percent-encodes
         # the space to "+", producing the correct "...+AND+..." on the wire.
@@ -148,7 +164,11 @@ class OpenFDAVet:
         if self.api_key:
             params["api_key"] = self.api_key
 
-        response = self.session.get(self.BASE_URL, params=params, timeout=30)
+        try:
+            response = self.session.get(self.BASE_URL, params=params, timeout=30)
+        except (OSError, ValueError):
+            # Transport exceptions can include the entire URL and API key.
+            raise OpenFDAVetError("Could not reach openFDA.") from None
 
         if response.status_code == 429:
             raise RateLimitError(
@@ -156,20 +176,40 @@ class OpenFDAVet:
                 "Without: 240/min, 1K/day."
             )
 
+        if response.status_code not in (200, 404):
+            raise OpenFDAVetError(f"openFDA returned HTTP {response.status_code}.")
+        try:
+            data = response.json()
+        except ValueError:
+            raise OpenFDAVetError("Invalid openFDA response.") from None
+        error = data.get("error") if isinstance(data, dict) else None
         if response.status_code == 404:
-            # openFDA returns 404 when no results match
-            return {"meta": {"results": {"total": 0}}, "results": []}
+            if (isinstance(error, dict) and error.get("code") == "NOT_FOUND"
+                    and error.get("message") == "No matches found!"):
+                return {"meta": {"results": {"total": 0}}, "results": []}
+            raise OpenFDAVetError("openFDA returned HTTP 404.")
 
-        if response.status_code != 200:
-            raise OpenFDAVetError(
-                f"API returned HTTP {response.status_code}: {response.text[:500]}"
-            )
-
-        data = response.json()
-
-        if "error" in data:
-            raise OpenFDAVetError(f"API error: {data['error'].get('message', str(data['error']))}")
-
+        if not isinstance(data, dict) or "error" in data or not isinstance(data.get("results"), list):
+            raise OpenFDAVetError("Invalid openFDA response.")
+        if "count" in params:
+            for row in data["results"]:
+                if (not isinstance(row, dict) or ("term" in row) == ("time" in row)
+                        or not isinstance(row.get("term", row.get("time")), str)
+                        or type(row.get("count")) is not int or row["count"] < 0):
+                    raise OpenFDAVetError("Invalid openFDA count response.")
+        else:
+            try:
+                total = data["meta"]["results"]["total"]
+            except (TypeError, KeyError):
+                raise OpenFDAVetError("Missing openFDA total.") from None
+            rows = data["results"]
+            skip = params.get("skip", 0)
+            offset = data["meta"]["results"].get("skip", skip)
+            if (type(total) is not int or total < 0 or type(offset) is not int or offset != skip
+                    or len(rows) > params.get("limit", self.MAX_LIMIT)
+                    or (not rows and skip < total) or (rows and skip + len(rows) > total)
+                    or any(not isinstance(row, dict) for row in rows)):
+                raise OpenFDAVetError("Inconsistent openFDA search page.")
         return data
 
     def search(
@@ -216,11 +256,11 @@ class OpenFDAVet:
         if query:
             params["search"] = query
 
+        if type(limit) is not int or limit < 1 or type(skip) is not int or not 0 <= skip <= self.MAX_SKIP:
+            raise OpenFDAVetError("Invalid search limit or offset.")
         params["limit"] = min(limit, self.MAX_LIMIT)
 
         if skip > 0:
-            if skip > self.MAX_SKIP:
-                raise OpenFDAVetError(f"skip cannot exceed {self.MAX_SKIP}")
             params["skip"] = skip
 
         if sort:
@@ -246,7 +286,7 @@ class OpenFDAVet:
         Args:
             field: Field to count by. Common fields:
                    "animal.species", "animal.breed.breed_component",
-                   "drug.name", "reaction.veddra_term_name",
+                   "drug.brand_name", "reaction.veddra_term_name",
                    "original_receive_date"
             species: Filter by species
             drug: Filter by drug name
@@ -258,16 +298,15 @@ class OpenFDAVet:
             (other search params also accepted)
 
         Returns:
-            List of {"term": str, "count": int} dicts
+            Buckets with count and term (or time for date counts).
 
         Example:
             >>> client.count("reaction.veddra_term_name", species="Cat", drug="Ivermectin")
         """
-        # NOTE: ".exact" field paths should be validated against the live openFDA
-        # animal/vet schema:
-        # https://open.fda.gov/apis/animalandveterinary/event/searchable-fields/
+        # Species and report date already aggregate directly. Their .exact
+        # variants can return "Nothing to count" for a populated result set.
         count_field = field
-        if exact and not field.endswith(".exact"):
+        if exact and field not in ("animal.species", "original_receive_date") and not field.endswith(".exact"):
             count_field = f"{field}.exact"
         params: dict[str, Any] = {"count": count_field}
 
@@ -328,8 +367,10 @@ class OpenFDAVet:
                 raw_query=raw_query, limit=current_limit, skip=skip,
             )
 
-            results = data.get("results", [])
+            results = data["results"]
             if not results:
+                if fetched:
+                    raise OpenFDAVetError("openFDA results ended before the reported total.")
                 break
 
             yield results
@@ -355,7 +396,7 @@ class OpenFDAVet:
             species=species, drug=drug, reaction=reaction,
             raw_query=raw_query, limit=1,
         )
-        return data.get("meta", {}).get("results", {}).get("total", 0)
+        return data["meta"]["results"]["total"]
 
     # --- Convenience methods ---
 
@@ -376,8 +417,8 @@ class OpenFDAVet:
         return self.count("reaction.veddra_term_name", species=species, drug=drug)
 
     def top_drugs(self, species: str) -> list[dict[str, Any]]:
-        """Get most-reported drugs for a species."""
-        return self.count("drug.name", species=species)
+        """Group reports by active ingredient. Product brands can be masked."""
+        return self.count("drug.active_ingredients.name", species=species)
 
     def top_breeds(self, species: str) -> list[dict[str, Any]]:
         """Get breeds with most adverse event reports for a species."""
@@ -391,7 +432,7 @@ if __name__ == "__main__":
     for item in client.count("animal.species")[:5]:
         print(f"  {item['term']}: {item['count']:,}")
 
-    print("\nTop 5 drugs reported for dogs:")
+    print("\nTop 5 active ingredients reported for dogs:")
     for item in client.top_drugs("Dog")[:5]:
         print(f"  {item['term']}: {item['count']:,}")
 

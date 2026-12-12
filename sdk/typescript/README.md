@@ -17,18 +17,13 @@ npm run build     # emits dist/openfda-vet.js + .d.ts
 
 ## Tests
 
-The Python SDK ships a full unit-test suite (`sdk/python/test_openfda_vet.py`)
-that locks in the query-builder behaviour (spaced `" AND "` joins, `.exact`
-count fields). The TypeScript client mirrors that logic exactly:
+Run these checks from the source checkout after installing the development dependency.
 
-- `buildSearchQuery` joins filters with `" AND "` so `URLSearchParams` encodes
-  the space to `+` (yielding `...+AND+...` on the wire) instead of double-encoding
-  a literal `+AND+` into `%2BAND%2B`.
-- `count()` appends `.exact` to the count field by default (pass `{ exact: false }`
-  to opt out).
+```sh
+npm test
+npm run test:package
+```
 
-A runnable TS test suite is intentionally omitted here because it requires
-installing a test runner/`typescript` from the network. To add one locally,
-install dev deps and drive `buildSearchQuery`/`count` against a stubbed global
-`fetch`, asserting the constructed URL contains `+AND+` (never `%2BAND%2B`) and
-that count requests use the `.exact` field.
+The first command builds the SDK and exercises its public methods with a stubbed fetch implementation. The tests cover query encoding, dates, species labels, incomplete pages, error handling and count responses. Species and report dates use their native fields. Most other counts use the `.exact` suffix by default.
+
+The second command packs the SDK, installs the tarball offline in a temporary project, then type-checks and runs an import. Neither command contacts the FDA.

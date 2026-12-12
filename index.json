@@ -137,7 +137,7 @@
     {
       "name": "openfda-animal",
       "category": "databases",
-      "description": "Query the openFDA Animal and Veterinary endpoints for adverse event reports, approved animal drug products, and veterinary device data. REST API access to FDA CVM public datasets.",
+      "description": "Search public openFDA animal adverse event reports and count reported species, active ingredients and reactions using the FDA event API or the Animal Meridian SDKs.",
       "path": "skills/databases/openfda-animal/SKILL.md"
     },
     {

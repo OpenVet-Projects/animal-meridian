@@ -20,6 +20,14 @@ WITHDRAWAL = r"\d\s*(?:days?|hrs?|hours?|weeks?|[x×])\b"
 
 
 class ClinicalContainment(unittest.TestCase):
+    def test_evidence_synthesis_preserves_disagreement_and_cohort_overlap(self):
+        path = ROOT / "skills/literature/evidence-grading/SKILL.md"
+        skill = path.read_text()
+        self.assertEqual(hermes.dispatch("get_veterinary_skill", {"name": "evidence-grading"})["content"], skill)
+        for required in ("opposing results", "same cohort", "exactly 20", "leave the level unassigned",
+                         "Verification", "Study population", "Evidence gaps"):
+            self.assertIn(required, skill)
+
     def test_copied_and_agent_loaded_skills_stand_alone(self):
         catalog = {s["name"]: s for s in json.loads((ROOT / "index.json").read_text())["skills"]}
         with tempfile.TemporaryDirectory() as temp:

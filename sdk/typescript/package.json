@@ -15,6 +15,9 @@
   },
   "scripts": {
     "build": "tsc",
+    "prepack": "npm run build",
+    "test": "npm run build && node --test openfda-vet.test.mjs",
+    "test:package": "node check-package.mjs",
     "typecheck": "tsc --noEmit"
   },
   "keywords": [
