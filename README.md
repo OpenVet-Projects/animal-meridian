@@ -33,10 +33,25 @@ The checker sends the list in one request so it can detect conflicts between lin
 
 The table includes each source’s VECS tier, verification status, species note and assessment link. A failed lookup stays in its original row. If any citation fails or receives no result, the command exits with status 1. A dash marks a missing value. The reference checker and Hermes require explicit eligibility before showing a tier. A failed lookup or conflicting identifier also withholds the grade for matching identifiers. When linked assessments disagree about the animal species, they keep the eligible study tier and withhold clinical applicability.
 
+## Animal Disease Atlas
+
+Explore [Animal Disease Atlas](https://openvet-projects.github.io/animal-meridian/atlas/) (*"What's left to solve in animal medicine?"*) — an open, cross-species map joining **MONDO** disease concepts with **US** (FDA CVM / DailyMed / MUMS / USDA CVB / 21 CFR §530 / openFDA), **EU** (EMA), and **UK** (VMD) regulatory registries, **WSAVA** essential medicines, **WOAH** listed diseases, and specialty consensus guidelines across 23 species.
+
+Query locally from the CLI without network access:
+
+```sh
+python3 scripts/query_atlas.py --summary
+python3 scripts/query_atlas.py --species Canine --gaps --limit 20
+python3 scripts/query_atlas.py --drug pimobendan
+```
+
+See [atlas/METHODOLOGY.md](atlas/METHODOLOGY.md) and [atlas/manifest.json](atlas/manifest.json) for licensing, SHA-256 provenance, and non-prescribing safety boundaries.
+
 ## Explore a workflow
 
 | I want to… | Start here |
 | --- | --- |
+| Map diseases, approvals, and treatment gaps across species | [Animal Disease Atlas](skills/databases/animal-disease-atlas/SKILL.md) · [Interactive Atlas](https://openvet-projects.github.io/animal-meridian/atlas/) |
 | Find veterinary studies on a question | [Veterinary PubMed search](skills/literature/veterinary-pubmed-search/SKILL.md) |
 | Judge how well sources support a clinical claim | [Evidence grading](skills/literature/evidence-grading/SKILL.md) |
 | Examine evidence from another species | [Comparative medicine search](skills/literature/comparative-medicine-search/SKILL.md) |

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Animal Disease Atlas — What's left to solve in animal medicine? | Animal Meridian by OpenVet</title>
+  <meta name="description" content="An open, cross-species map of animal diseases, US/EU/UK regulatory approvals, essential medicines, and clinical evidence gaps by OpenVet." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600&family=Schibsted+Grotesk:wght@400;500;600;700&family=Spline+Sans+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#outlook" data-view="outlook">
+        <span class="brand-mark" aria-hidden="true">✳</span>
+        <span class="brand-name">Animal Disease Atlas</span>
+        <span class="brand-sub">by OpenVet · Animal Meridian</span>
+      </a>
+      <nav class="topnav" aria-label="Atlas sections">
+        <button class="nav-btn active" data-view="outlook">Outlook</button>
+        <button class="nav-btn" data-view="species">Species</button>
+        <button class="nav-btn" data-view="diseases">Diseases</button>
+        <button class="nav-btn" data-view="therapeutics">Therapeutics</button>
+        <button class="nav-btn" data-view="regulatory">Regulatory</button>
+        <button class="nav-btn" data-view="essential">Essential medicines</button>
+        <button class="nav-btn" data-view="world">World &amp; Zoonoses</button>
+        <button class="nav-btn" data-view="comparative">Comparative</button>
+        <button class="nav-btn" data-view="taxonomy">Taxonomy map</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="shell">
+    <section class="hero">
+      <div class="hero-row">
+        <div>
+          <h1>What’s left to solve?</h1>
+          <p class="subtitle">Species, diseases, treatments, and the evidence between them — joining US, EU, and UK regulatory registries with open veterinary ontologies.</p>
+        </div>
+        <div class="hero-links">
+          <a class="pill-link" href="../README.md" target="_blank" rel="noopener">Animal Meridian ↗</a>
+          <a class="pill-link" href="METHODOLOGY.md" target="_blank" rel="noopener">Methodology ↗</a>
+          <a class="pill-link" href="https://vetevidence.com/" target="_blank" rel="noopener">VetEvidence ↗</a>
+        </div>
+      </div>
+
+      <div class="species-scope-bar" role="region" aria-label="Global species scope">
+        <span class="scope-label">Species scope</span>
+        <div class="scope-pills" id="global-species-pills">
+          <button class="scope-pill active" data-species="ALL">All 23 species</button>
+          <button class="scope-pill" data-species="Canine">Canine (Dog)</button>
+          <button class="scope-pill" data-species="Feline">Feline (Cat)</button>
+          <button class="scope-pill" data-species="Equine">Equine (Horse)</button>
+          <button class="scope-pill" data-species="Bovine">Bovine (Cattle)</button>
+          <button class="scope-pill" data-species="Porcine">Porcine (Swine)</button>
+          <button class="scope-pill" data-species="Poultry">Poultry</button>
+          <button class="scope-pill" data-species="Ovine">Ovine (Sheep)</button>
+          <button class="scope-pill" data-species="Caprine">Caprine (Goat)</button>
+          <button class="scope-pill" data-species="EXOTIC_AQUATIC">Exotics, Aquatic &amp; Bees</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip" id="kpi-strip" aria-live="polite">
+        <div class="kpi"><div class="kpi-val" id="kpi-diseases">—</div><div class="kpi-lbl">Disease concepts</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-species">—</div><div class="kpi-lbl">Species covered</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-therapeutics">—</div><div class="kpi-lbl">Therapeutic entities</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-links">—</div><div class="kpi-lbl">Drug–condition–species links</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-regulatory">—</div><div class="kpi-lbl">Regulatory records (US/EU/UK)</div></div>
+        <div class="kpi"><div class="kpi-val" id="kpi-reports">—</div><div class="kpi-lbl">Source &amp; openFDA reports</div></div>
+      </div>
+
+      <div class="gaps-strip">
+        <div class="gaps-lead">
+          <div class="gaps-title">Treatment gaps</div>
+          <button class="link-inline" data-jump-view="taxonomy">Scope &amp; manifest ↗</button>
+        </div>
+        <div class="gaps-group">
+          <div class="gaps-group-lbl">Approval evidence (US · EU · UK)</div>
+          <div class="gaps-cards">
+            <button class="gap-card gap-approved" data-gap-filter="approval_linked">
+              <span class="gap-num" id="gap-approved">—</span>
+              <span class="gap-txt">Approval linked</span>
+            </button>
+            <button class="gap-card gap-mums" data-gap-filter="mums_or_conditional">
+              <span class="gap-num" id="gap-mums">—</span>
+              <span class="gap-txt">MUMS / Conditional</span>
+            </button>
+            <button class="gap-card gap-missing" data-gap-filter="no_approval_link">
+              <span class="gap-num" id="gap-missing">—</span>
+              <span class="gap-txt">No approval link</span>
+            </button>
+          </div>
+        </div>
+        <div class="gaps-group">
+          <div class="gaps-group-lbl">Clinical support review</div>
+          <div class="gaps-cards">
+            <button class="gap-card gap-reviewed" data-review-filter="reviewed">
+              <span class="gap-num" id="gap-reviewed">—</span>
+              <span class="gap-txt">Guideline reviewed</span>
+            </button>
+            <button class="gap-card gap-unassessed" data-review-filter="not_assessed">
+              <span class="gap-num" id="gap-unassessed">—</span>
+              <span class="gap-txt">Not assessed</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <p class="safety-note">
+        <strong>Evidence map only — not a prescribing guide.</strong> Regulatory approval and clinical evidence are separate; missing approval is not proof of no treatment, as extralabel therapy is routine in veterinary medicine. Dosage regimens, withdrawal intervals, and patient clearance are intentionally excluded.
+      </p>
+    </section>
+
+    <section id="view-root" class="view-root" aria-live="polite">
+      <div class="loading-box">Loading Animal Disease Atlas datasets…</div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>MONDO · FDA CVM / DailyMed · USDA APHIS CVB · EMA · UK VMD · openFDA · WSAVA · WOAH · VetEvidence</div>
+      <div id="footer-meta">Animal Meridian by OpenVet · MIT Code / Public Reference Data</div>
+    </div>
+  </footer>
+
+  <script src="app.js" defer></script>
+</body>
+</html>

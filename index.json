@@ -4,10 +4,10 @@
   "description": "An open field guide to veterinary evidence",
   "attribution": "by OpenVet",
   "license": "MIT",
-  "skill_count": 51,
+  "skill_count": 52,
   "categories": {
     "clinical": 17,
-    "databases": 4,
+    "databases": 5,
     "literature": 7,
     "pharma": 8,
     "safety": 5,
@@ -115,6 +115,12 @@
       "category": "clinical",
       "description": "Wound classification (clean/clean-contaminated/contaminated/dirty), golden period, debridement principles, bandage types (wet-to-dry, tie-over, negative pressure), species-specific healing differences.",
       "path": "skills/clinical/wound-management/SKILL.md"
+    },
+    {
+      "name": "animal-disease-atlas",
+      "category": "databases",
+      "description": "Query the Animal Disease Atlas for cross-species veterinary disease concepts (MONDO), US/EU/UK regulatory approvals, MUMS designations, WSAVA essential medicines, and treatment gaps.",
+      "path": "skills/databases/animal-disease-atlas/SKILL.md"
     },
     {
       "name": "farad-withdrawal",

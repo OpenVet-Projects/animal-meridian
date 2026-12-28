@@ -1,0 +1,46 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://openvet.ai/schemas/animal-disease-atlas.schema.json",
+  "title": "Animal Disease Atlas Data Contract",
+  "description": "Canonical schema for compiled public Animal Disease Atlas JSON artifacts in OpenVet-Projects/animal-meridian.",
+  "type": "object",
+  "required": ["version", "built_at", "kpis", "treatment_gaps", "jurisdictions", "organ_systems", "disease_groups", "sources"],
+  "properties": {
+    "version": { "type": "string" },
+    "built_at": { "type": "string" },
+    "kpis": {
+      "type": "object",
+      "required": [
+        "disease_concepts",
+        "species_covered",
+        "therapeutic_entities",
+        "drug_condition_species_links",
+        "regulatory_records",
+        "source_reports"
+      ],
+      "properties": {
+        "disease_concepts": { "type": "integer", "minimum": 1 },
+        "species_covered": { "type": "integer", "minimum": 1 },
+        "therapeutic_entities": { "type": "integer", "minimum": 1 },
+        "drug_condition_species_links": { "type": "integer", "minimum": 0 },
+        "regulatory_records": { "type": "integer", "minimum": 1 },
+        "source_reports": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "treatment_gaps": {
+      "type": "object",
+      "required": ["approval_linked", "mums_or_conditional_only", "no_approval_link", "guideline_or_essential_reviewed", "not_assessed"],
+      "properties": {
+        "approval_linked": { "type": "integer", "minimum": 0 },
+        "mums_or_conditional_only": { "type": "integer", "minimum": 0 },
+        "no_approval_link": { "type": "integer", "minimum": 0 },
+        "guideline_or_essential_reviewed": { "type": "integer", "minimum": 0 },
+        "not_assessed": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "jurisdictions": { "type": "object" },
+    "organ_systems": { "type": "array" },
+    "disease_groups": { "type": "array" },
+    "sources": { "type": "array" }
+  }
+}
